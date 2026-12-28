@@ -8,9 +8,11 @@ A Venture is not itself a legal entity, partnership agreement, project plan, acc
 
 ## Ownership
 
-Venture owns its identity, purpose, scope, classification, lifecycle, venture-level structure, relationships to other ventures, portfolio membership where no other owner exists, and references to authoritative records in sibling capabilities.
+Venture owns its identity, purpose, scope, classification, lifecycle, venture-level structure, relationships to other ventures, and references to authoritative records in sibling capabilities.
 
-Venture does not own canonical identity (Identity/Party), collaboration and participation (Partnership), opportunity or deal negotiation (Opportunity/Deal/CRM), contract execution (Contract), document binaries (Document), project delivery (Project), asset lifecycle (Asset), Money/accounting/payment/settlement (Finance), Sharia-specific arrangements and allocations (Syirkah), tenant lifecycle (Numou Core), workspace provisioning (BOS), workflow execution (Workflow), or shared audit/history (History).
+Venture does not own canonical identity (Identity/Party), collaboration and participation (Partnership), opportunity or deal negotiation (Opportunity/Deal/CRM), contract execution (Contract), document binaries (Document), project delivery or generic project portfolios (Project), asset lifecycle (Asset), Money/accounting/payment/settlement (Finance), Sharia-specific arrangements and allocations (Syirkah), tenant lifecycle (Numou Core), workspace provisioning (BOS), workflow execution (Workflow), or shared audit/history (History).
+
+Do not introduce a Venture-owned portfolio aggregate until Project and Investment ownership have been audited. The initial M0 audit confirms that Project already owns generic project portfolio management.
 
 ## Principles
 
@@ -24,8 +26,10 @@ Venture does not own canonical identity (Identity/Party), collaboration and part
 
 ## Architecture
 
-Read AGENTS.md and the ownership, domain model, lifecycle, and roadmap documents before implementation.
+Read [AGENTS.md](AGENTS.md), the [M0 source and consumer audit](docs/architecture/M0-SOURCE-AND-CONSUMER-AUDIT.md), and the ownership, domain model, lifecycle, and roadmap documents before implementation.
 
 ## Status
 
-This repository starts with an architecture baseline. No executable modules, persistence adapters, transport APIs, or production integrations are claimed. Implementation begins with a source and consumer audit in the Numou ecosystem.
+This repository has an architecture baseline and an initial, partial M0 source/consumer audit. The audit confirms the key Project, Partnership, Development, Finance Syirkah, Construction, BOSS and Core ownership boundaries. It also records that the Deal repository is currently empty, so no Deal integration contract may be assumed. The original monorepo source inventory, full sibling consumer search and several platform contracts remain outstanding.
+
+No executable modules, persistence adapters, transport APIs, or production integrations are claimed.
