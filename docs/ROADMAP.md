@@ -8,7 +8,9 @@
 - [x] Inspect representative Project aggregate and legacy Project financial-shaped types.
 - [x] Record initial source-to-owner dispositions and explicit no-move/no-delete safeguards.
 - [ ] Inspect original Numou monorepo source roots, APIs, events, migrations, tests and consumers.
-- [ ] Inspect Deal, Development, BOS, Contract, Asset, History, Workflow and Foundation contracts.
+- [x] Inspect Development and BOSS ownership boundaries; confirm Deal repository is currently empty.
+- [ ] Inspect Contract, Asset, History, Workflow and Foundation contracts in greater depth.
+- [ ] Inspect the general Opportunity/Social discovery contract separately from DevelopmentOpportunity.
 - [ ] Complete consumer/deployment inventory and verify published parent/BOM/dependency contracts.
 - Acceptance: complete ownership and migration inventory reviewed before implementation. Initial evidence and gaps: [M0 Source and Consumer Audit](architecture/M0-SOURCE-AND-CONSUMER-AUDIT.md).
 
