@@ -56,6 +56,31 @@ The approved Numou capability matrix distinguishes Development (opportunity-to-d
 
 For now, Venture should accept a formation handoff only from a verified, versioned source contract. The handoff must identify the accepted source aggregate and revision, tenant, actor/authority, idempotency key and correlation/causation context. Do not implement a Deal adapter or assume source event names until Deal's current contract is inspected.
 
+
+## 3.6 Development opportunity is not a generic social/opportunity listing
+
+The inspected Development README and AGENTS describe an executable domain slice with tenant-scoped `DevelopmentOpportunity` and `FeasibilityCase` aggregates, immutable feasibility scenarios, evidence references, review opinions, versioned gate definitions/instances and append-only gate decisions. Development owns the lifecycle from opportunity assessment through feasibility and delivery readiness.
+
+This is a specialist development opportunity, not a generic opportunity marketplace or a Venture. Venture should not absorb feasibility, development plans, gate criteria, scenario calculations or evidence decisions. A resulting Venture may reference the approved Development record and accept a revision-pinned handoff where a business undertaking is actually formed.
+
+Do not conflate the proposed `numou-opportunity` capability with Development's existing `DevelopmentOpportunity` aggregate. Their shared word does not establish shared invariants or ownership. The general opportunity/social discovery contract still needs its own source audit.
+
+## 3.7 BOSS and Core platform have separate composition/provisioning responsibilities
+
+The inspected BOSS README and AGENTS define BOSS as business-application composition: suite definitions, customer-facing module selection, business workspace composition and suite lifecycle. Numou Core / Application Platform owns generic application package descriptors, capability compatibility resolution, tenant application installation lifecycle, durable provisioning coordination and operator operations. Tenancy, Identity and Security remain canonical owners of their respective concerns.
+
+Consequently, Venture must not provision tenants, install application packages, resolve capability compatibility, create workspaces as a lifecycle side effect, or own a product suite. A Venture may be associated with zero or more BOSS workspaces. Workspace creation, suite installation, entitlement, actor authorization, resource authorization and Venture activation are separate decisions.
+
+## 3.8 Deal repository is currently empty; formation integration is blocked on a source contract
+
+The inspected `andalus-ai/numou-deal` repository returned GitHub's explicit empty-repository response for README, AGENTS and root POM. There is therefore no current Deal source contract, implementation, event schema or Maven module to integrate against in that repository.
+
+Do not invent a Deal API, dependency coordinate or event name. The Deal-to-Venture formation handoff remains a design target only until Deal has a reviewed public contract and source/consumer inventory. The eventual handoff should pin the accepted source revision and be tenant-scoped, actor-authorized, idempotent and replay-safe.
+
+## 3.9 History is a shared historical knowledge capability, not Venture-owned event storage
+
+The inspected History README describes chronology, event/entity models and relationship/timeline projections, including tenant-aware graph persistence and projection infrastructure. Venture should preserve its own lifecycle decisions and emit approved events, but must not create a competing general-purpose historical graph, timeline engine or shared audit store. Verify the current History contract and the separate Core/History audit ownership before choosing the integration.
+
 ## 4. Initial source-to-owner disposition
 
 | Source concept / record | Canonical owner | Venture disposition |
