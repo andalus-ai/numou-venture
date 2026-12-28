@@ -4,12 +4,13 @@
 
 ## M0 — Source and consumer audit
 
-- Search Numou Core and sibling repositories for venture, undertaking, business-unit, portfolio, and formation concepts.
-- Identify source roots, aggregates, APIs, events, persistence schemas, migrations, tests, and consumers.
-- Compare boundaries with Partnership, Project, Development, CRM/Customer, Marketplace, Finance, and BOS.
-- Record source-to-target inventory and migration decisions.
-- Confirm parent POM, platform BOM, event envelope, tenant context, and error-code conventions.
-- Acceptance: ownership and migration inventory reviewed before implementation.
+- [x] Inspect Project, Partnership, Finance Syirkah, Construction and Numou capability ownership documents.
+- [x] Inspect representative Project aggregate and legacy Project financial-shaped types.
+- [x] Record initial source-to-owner dispositions and explicit no-move/no-delete safeguards.
+- [ ] Inspect original Numou monorepo source roots, APIs, events, migrations, tests and consumers.
+- [ ] Inspect Deal, Development, BOS, Contract, Asset, History, Workflow and Foundation contracts.
+- [ ] Complete consumer/deployment inventory and verify published parent/BOM/dependency contracts.
+- Acceptance: complete ownership and migration inventory reviewed before implementation. Initial evidence and gaps: [M0 Source and Consumer Audit](architecture/M0-SOURCE-AND-CONSUMER-AUDIT.md).
 
 ## M1 — Domain foundation
 
