@@ -34,6 +34,30 @@ class VentureTest {
     }
 
     @Test
+    void sourceFormationPinsImmutableOriginAndCarriesItAcrossAggregateChanges() {
+        VentureFormationSource source = new VentureFormationSource(
+                "deal", "accepted-deal", "deal-123", 7);
+        Venture venture = Venture.registerFromSource(TENANT, VentureId.generate(),
+                profile("Formed Venture"), ACTOR, "Accepted source decision", source, T0);
+
+        assertEquals(source, venture.formationOrigin().source());
+        assertEquals(ACTOR, venture.formationOrigin().acceptedBy());
+        assertEquals(T0, venture.formationOrigin().acceptedAt());
+
+        Venture revised = venture.reviseProfile(1, profile("Renamed Venture"),
+                ACTOR, "Clarified profile", T0.plusSeconds(1));
+        assertEquals(venture.formationOrigin(), revised.formationOrigin());
+    }
+
+    @Test
+    void formationSourceRequiresPositiveRevisionAndNonBlankIdentity() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new VentureFormationSource("deal", "accepted-deal", "deal-123", 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> new VentureFormationSource(" ", "accepted-deal", "deal-123", 1));
+    }
+
+    @Test
     void profileRevisionIsAppendOnlyAndChecksExpectedRevision() {
         Venture venture = registered();
         Venture revised = venture.reviseProfile(1, profile("Revised Venture"),
