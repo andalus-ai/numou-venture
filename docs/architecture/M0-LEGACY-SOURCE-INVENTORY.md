@@ -86,3 +86,18 @@ The GitHub code-search index returned no results in this session. The available 
 **M0 remains open.** The current evidence supports the approved neutral Venture boundary and confirms that no legacy Venture source has yet been identified for migration. It does not support starting persistence, transport, or sibling adapters.
 
 The next implementation-safe step is to obtain a fresh Core checkout/tree inventory and inspect the canonical Foundation and Identity/Ecosystem contracts. Until then, keep Venture documentation-only and do not add speculative Maven modules or dependencies.
+
+
+## 4.2 Live source inspection: Ecosystem model surface
+
+A live GitHub recursive tree read was performed for the Ecosystem Domain and Application source directories. It returned concrete source paths for Party, Organization, Participant, ParticipantRelationship, PartyIdentityAssociation, PartyParticipantAssociation, contact/address records, registration events and command handlers. The key findings are recorded in the Venture [M0 Source and Consumer Audit](M0-SOURCE-AND-CONSUMER-AUDIT.md#72-direct-ecosystem-source-inspection-party-and-participant-are-distinct-concepts-with-an-unresolved-legacy-overlap).
+
+The source distinguishes canonical Party identity from ecosystem Participant identity. Organization is keyed by PartyId. PartyIdentityAssociation links an authenticated subject to Party but does not grant access. PartyParticipantAssociation links Party to Participant with a tenant-scoped business classification and is not an authorization grant. ParticipantRelationship links two Participant IDs and is not the same concept as Partnership collaboration.
+
+The source also exposes unresolved overlap: Participant still stores its own code/name/type and optional raw organization UUID, while Party/Organization have separate registration flows. The inspected handlers register these models independently. No verified migration/crosswalk/deprecation contract was found. This must be resolved with Core/Ecosystem owners before Venture consumes Participant as if it were merely an alias for Party.
+
+## 4.3 Live Foundation source inspection
+
+The live Foundation source tree confirms typed TenantId, ExecutionContext (tenant, actor, correlation/causation and trace context), AggregateRoot/DomainEvent, UnitOfWork, EventPublisher and adapter TenantContext. The DomainEvent contract intentionally excludes tenant/aggregate/correlation metadata, placing those in the integration envelope. UnitOfWork and EventPublisher are ports; their presence does not prove transactional outbox delivery. No standard idempotency receipt, outbox/inbox envelope or Venture authorization contract was verified in the inspected paths. See audit section 7.3 for implications.
+
+The Ecosystem and Foundation source directories were recursively listed through the Git tree API and selected source files were fetched. This closes part of the earlier source-path uncertainty but does not complete the original monorepo, migration, consumer, persistence, or publication inventory.
