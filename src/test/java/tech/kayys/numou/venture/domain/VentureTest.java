@@ -88,4 +88,51 @@ class VentureTest {
         assertThrows(IllegalStateException.class,
                 () -> venture.reviseProfile(2, profile("No change"), ACTOR, "Blocked", T0.plusSeconds(2)));
     }
+
+    @Test
+    void duplicateActiveReferenceIsRejectedAfterCanonicalization() {
+        Venture venture = registered().linkReference(1, "partnership", "Partnership",
+                "partnership-123", ACTOR, "First link", T0.plusSeconds(1));
+        assertThrows(IllegalStateException.class,
+                () -> venture.linkReference(2, " partnership ", "Partnership",
+                        "partnership-123", ACTOR, "Duplicate link", T0.plusSeconds(2)));
+    }
+
+    @Test
+    void unlinkedReferenceCanBeRelinkedAsANewHistoricalAssociation() {
+        Venture venture = registered().linkReference(1, "partnership", "Partnership",
+                "partnership-123", ACTOR, "First link", T0.plusSeconds(1));
+        UUID oldReferenceId = venture.references().get(0).referenceId();
+        venture = venture.unlinkReference(2, oldReferenceId, ACTOR,
+                "Old relationship ended", T0.plusSeconds(2));
+        venture = venture.linkReference(3, "partnership", "Partnership",
+                "partnership-123", ACTOR, "New relationship", T0.plusSeconds(3));
+
+        assertEquals(2, venture.references().size());
+        assertFalse(venture.references().get(0).isActive());
+        assertTrue(venture.references().get(1).isActive());
+        assertNotEquals(venture.references().get(0).referenceId(),
+                venture.references().get(1).referenceId());
+    }
+
+    @Test
+    void completedVentureCanBeDissolvedButCannotHaveItsProfileChanged() {
+        Venture venture = registered()
+                .transition(1, VentureStatus.FORMING, ACTOR, "Formation started",
+                        StandardVentureLifecyclePolicy.INSTANCE, T0.plusSeconds(1))
+                .transition(2, VentureStatus.ACTIVE, ACTOR, "Started",
+                        StandardVentureLifecyclePolicy.INSTANCE, T0.plusSeconds(2))
+                .transition(3, VentureStatus.COMPLETING, ACTOR, "Winding down",
+                        StandardVentureLifecyclePolicy.INSTANCE, T0.plusSeconds(3))
+                .transition(4, VentureStatus.COMPLETED, ACTOR, "Completed",
+                        StandardVentureLifecyclePolicy.INSTANCE, T0.plusSeconds(4));
+
+        assertThrows(IllegalStateException.class,
+                () -> venture.reviseProfile(5, profile("Changed"), ACTOR,
+                        "Not allowed after completion", T0.plusSeconds(5)));
+        Venture dissolved = venture.transition(5, VentureStatus.DISSOLVED, ACTOR,
+                "Formal dissolution", StandardVentureLifecyclePolicy.INSTANCE, T0.plusSeconds(5));
+        assertEquals(VentureStatus.DISSOLVED, dissolved.status());
+    }
+
 }
