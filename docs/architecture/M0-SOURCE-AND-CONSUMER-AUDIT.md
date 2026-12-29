@@ -137,3 +137,50 @@ See [M0 Legacy Numou Source Inventory](M0-LEGACY-SOURCE-INVENTORY.md) for exact 
 ## 8. Audit conclusion
 
 The neutral Venture boundary remains justified and is sufficiently distinct from Project, Partnership and Finance Syirkah to proceed with contract design. The next safe increment is not a broad domain implementation: it is completing the Deal/Development/BOS/Core contract audit, then defining the minimal Venture aggregate and formation handoff against verified Foundation conventions.
+
+
+## 7.2 Direct Ecosystem source inspection: Party and Participant are distinct concepts, with an unresolved legacy overlap
+
+The live default-branch source tree was inspected under `core/ecosystem/ecosystem-domain`, `ecosystem-application` and `ecosystem-persistence-jdbc`. The domain tree contains `Party`, `Organization`, `Participant`, `ParticipantRelationship`, Party identity/participant associations, contact/address types, and separate event/identifier types.
+
+The actual source establishes these distinctions:
+
+- `Party` is documented as canonical cross-domain identity for a person or organization. It owns identity kind and lifecycle only; profile, contact and organization-specific attributes are separate.
+- `Organization` is a profile aggregate keyed by the same `PartyId`, not a second organization identity. Its source comment says callers must ensure the Party is of kind ORGANIZATION; the domain model does not synchronously validate this through a Party repository contract.
+- `PartyIdentityAssociation` links an authenticated external subject to a Party. Its source explicitly says it does not grant roles, tenant membership or authorization.
+- `PartyParticipantAssociation` is tenant-scoped and links a Party to an Ecosystem Participant with a business classification role. Its source explicitly distinguishes it from identity linkage and Participant-to-Participant relationships, and says it is not an authorization grant or tenant membership.
+- `Participant` is a separate aggregate with its own ID, code, name, type and lifecycle, plus optional organizationId and tenantId. Its source describes it as an ecosystem participation identity, not software; external providers may have no owning tenant.
+- `ParticipantRelationship` is a directed relationship between two Participant IDs, with type, status and effective dates. Its source describes it as the reusable ecosystem-level answer to who trades with whom.
+
+This means the earlier simple label “Ecosystem Participant” is insufficient for Venture integration. Party and Organization are identity/profile concepts; Participant is an ecosystem actor/provider record; PartyParticipantAssociation links the two. Venture must not create any of these. For initial Venture design, the preferred candidate is a typed reference to canonical Party/Organization identity where a person or organization is the subject, plus a separate optional reference to an Ecosystem Participant only when the undertaking actually acts as a provider/customer ecosystem participant. This is a design recommendation, not yet a finalized cross-repository contract.
+
+A material source-level inconsistency remains: the older `Participant` aggregate stores code/name and optional raw UUID organizationId, while the newer `Party`/ `Organization` model separately establishes canonical identity and organization profile. The inspected `RegisterParticipantHandler` still creates Participant directly from command code/name/type/organizationId/tenantId. The application tree also exposes separate RegisterParty and RegisterOrganization commands. This appears to be a parallel/overlapping model surface; no migration, deprecation marker, compatibility policy or authoritative crosswalk was verified in the inspected files. Do not assume the older Participant aggregate is already a thin reference to Party.
+
+### Relationship boundary with Partnership
+
+Ecosystem `ParticipantRelationship` is directed and typed between ecosystem Participant IDs. Partnership's approved boundary is durable collaboration, partner participation/roles, qualification and collaboration arrangements. These concepts may overlap in commercial language but are not interchangeable by default. Venture should reference Partnership records for collaboration and must not use an Ecosystem ParticipantRelationship as a substitute for a Partnership. A future Partnership↔Ecosystem adapter requires explicit mapping, ownership and lifecycle semantics; no such public adapter contract has been verified in this audit.
+
+## 7.3 Foundation source contract inspection
+
+The live Foundation source tree confirms the following reusable contracts:
+
+- `TenantId` is a typed UUID domain ID in Foundation Domain.
+- `ExecutionContext` carries optional TenantId, ActorId, correlation/causation IDs, trace/span metadata, time, locale, timezone and attributes. `requireTenant()` fails when tenant context is absent.
+- `AggregateRoot` exposes pullable `DomainEvent` values. The Foundation DomainEvent interface intentionally contains only eventId, occurredAt and eventType; its source comment says tenantId, aggregateId and correlationId belong to the integration/message metadata layer, not the pure domain event.
+- `UnitOfWork` provides reactive transactional execution and aggregate tracking/synchronization hooks. `EventPublisher` is an outbound publishing port. Neither interface alone proves a transactional outbox implementation.
+- `TransactionRunner` is a separate synchronous boundary. `AuditMeta` provides createdBy/updatedBy and timestamps, but the inspected base aggregate itself stores timestamps/version and does not automatically bind actor metadata.
+- The adapter `TenantContext` reads request-scoped context and rejects attempts to change a tenant already bound by the security filter; it is a Quarkus adapter concern, not a Venture domain dependency.
+
+No dedicated Foundation DomainId policy for Venture, idempotency key/command receipt contract, outbox record/envelope contract, inbox/deduplication contract, or portable authorization policy port was established from the inspected source paths. The Ecosystem participant registration handler saves an aggregate and calls EventPublisher inside UnitOfWork, while the Party registration handler uses EcosystemTransactionRunner and transaction.events(); this is evidence of different orchestration patterns, not proof of a single platform-wide outbox guarantee.
+
+### M1/M2 implications
+
+1. Venture should use Foundation TenantId and ExecutionContext at application boundaries, not copy tenant/actor/correlation primitives.
+2. Venture domain events remain framework-neutral. Tenant, actor, aggregate revision, correlation, causation, schema version and idempotency metadata belong in the approved integration envelope once that contract is verified.
+3. Do not implement an outbox adapter or claim atomic event delivery until the concrete persistence adapter and transaction participation are inspected and tested.
+4. Do not add a Venture dependency on the Foundation snapshot artifacts until parent/BOM publication and a clean external consumer build are verified.
+5. Before M1, resolve the Party/Organization versus legacy Participant overlap with Core/Ecosystem owners and verify PartyId/ParticipantId stability and cross-tenant reference authorization semantics.
+
+## 7.4 Current audit disposition
+
+The Ecosystem and Foundation source-level inspection is now partially complete, but M0 remains open. The remaining gaps include full persistence/migration and event-consumer inspection, Identity ownership reconciliation, Partnership source-level adapter review, Contract/Asset/History/Workflow contracts, original monorepo and all-consumer inventory, and published dependency/clean-consumer verification. No Venture implementation was added.
