@@ -34,6 +34,41 @@ class VentureApplicationServiceTest {
     }
 
     @Test
+    void sourceFormationPinsAcceptedRevisionAndDeduplicatesAcrossCommandKeys() {
+        Fixture fixture = new Fixture();
+        VentureFormationSource source = new VentureFormationSource(
+                "deal", "accepted-deal", "deal-123", 7);
+
+        Venture first = fixture.service.formFromSource(fixture.context, "formation-1", "deal-123:r7",
+                profile("Formed venture"), source, "Accepted formation decision");
+
+        assertEquals(VentureStatus.PROPOSED, first.status());
+        assertNotNull(first.formationOrigin());
+        assertEquals(source, first.formationOrigin().source());
+        assertEquals(ACTOR, first.formationOrigin().acceptedBy());
+        assertEquals("Accepted formation decision", first.formationOrigin().reason());
+        assertEquals("VentureFormedFromSource", fixture.outbox.getFirst().eventType());
+        assertEquals(first.formationOrigin(), fixture.outbox.getFirst().formationOrigin());
+
+        Venture replayWithAnotherCommandKey = fixture.service.formFromSource(
+                fixture.context, "formation-retry", "deal-123:r7",
+                profile("Ignored duplicate payload"), source, "Duplicate delivery");
+
+        assertEquals(first.id(), replayWithAnotherCommandKey.id());
+        assertEquals(1, fixture.rows.size());
+        assertEquals(1, fixture.outbox.size());
+        assertEquals(2, fixture.receipts.size());
+
+        VentureFormationSource changedRevision = new VentureFormationSource(
+                "deal", "accepted-deal", "deal-123", 8);
+        assertThrows(IllegalStateException.class, () -> fixture.service.formFromSource(
+                fixture.context, "formation-stale", "deal-123:r8",
+                profile("Changed source"), changedRevision, "Changed source revision"));
+        assertEquals(1, fixture.rows.size());
+        assertEquals(1, fixture.outbox.size());
+    }
+
+    @Test
     void repeatedCommandKeyAndFingerprintReplaysOriginalResultWithoutDuplicateWrites() {
         Fixture fixture = new Fixture();
         Venture first = fixture.service.register(fixture.context, "register-1", "profile:v1",
@@ -273,9 +308,27 @@ class VentureApplicationServiceTest {
             @Override public Optional<Venture> findById(VentureCommandContext ctx, VentureId id) {
                 return Optional.ofNullable(rows.get(ctx.tenantId() + ":" + id));
             }
+            @Override public Optional<Venture> findByFormationSource(VentureCommandContext ctx,
+                                                                        VentureFormationSource source) {
+                return rows.values().stream()
+                        .filter(venture -> venture.tenantId().equals(ctx.tenantId()))
+                        .filter(venture -> venture.formationOrigin() != null)
+                        .filter(venture -> venture.formationOrigin().source().sameResource(source))
+                        .findFirst();
+            }
             @Override public void insert(Venture venture) {
                 String key = venture.tenantId() + ":" + venture.id();
                 if (rows.putIfAbsent(key, venture) != null) throw new IllegalStateException("duplicate");
+            }
+            @Override public boolean insertIfFormationSourceAbsent(Venture venture) {
+                VentureFormationSource source = venture.formationOrigin().source();
+                boolean exists = rows.values().stream()
+                        .filter(current -> current.tenantId().equals(venture.tenantId()))
+                        .filter(current -> current.formationOrigin() != null)
+                        .anyMatch(current -> current.formationOrigin().source().sameResource(source));
+                if (exists) return false;
+                insert(venture);
+                return true;
             }
             @Override public void save(Venture venture, long expectedRevision) {
                 String key = venture.tenantId() + ":" + venture.id();
