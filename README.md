@@ -26,7 +26,7 @@ Do not introduce a Venture-owned portfolio aggregate until Project and Investmen
 
 ## Architecture
 
-Venture follows ports-and-adapters (hexagonal) architecture. See [Hexagonal Architecture](docs/architecture/HEXAGONAL-ARCHITECTURE.md) for dependency rules and current implementation gaps. The existing domain is framework-independent; application use cases and outbound ports currently share one package. Concrete inbound/outbound adapters and composition wiring are not yet implemented. Read [AGENTS.md](AGENTS.md), the [M0 source and consumer audit](docs/architecture/M0-SOURCE-AND-CONSUMER-AUDIT.md), and the ownership, domain model, lifecycle, and roadmap documents before implementation.
+Venture uses the established Numou Maven reactor convention with separate `numou-venture-domain` and `numou-venture-application` artifacts. Application code is split into `application.port.in`, `application.port.out`, and `application.service`. The root reactor inherits the shared `numou-parent`. See [Hexagonal Architecture](docs/architecture/HEXAGONAL-ARCHITECTURE.md) for the dependency rules and adapter implementation gates. Read [AGENTS.md](AGENTS.md), the [M0 source and consumer audit](docs/architecture/M0-SOURCE-AND-CONSUMER-AUDIT.md), and the ownership, domain model, lifecycle, and roadmap documents before implementation.
 
 ## Status
 
@@ -34,7 +34,7 @@ This repository has an architecture baseline and an initial, partial M0 source/c
 
 ## Initial implementation
 
-The repository now contains a dependency-light Java 21 Maven domain artifact (`numou-venture-domain`). It implements:
+The repository contains a Java 21 Maven reactor with a framework-neutral `numou-venture-domain` module and a separate `numou-venture-application` module. The domain module implements:
 - typed Venture identity and descriptive profile;
 - append-only profile revisions;
 - versioned, policy-driven lifecycle transitions with actor/reason provenance;
@@ -46,10 +46,8 @@ The first increment intentionally has no Quarkus, persistence, HTTP, broker, or 
 Persistence, transactional outbox, idempotent command handling, authorization, API/event transport and production integrations are not implemented or claimed. The full M0 source/consumer audit remains open.
 
 
-## Application boundary (M2 in progress)
+## Application boundary (M2)
 
-The application package now defines command context, fail-closed authorization, tenant-scoped repository, unit-of-work, idempotency, and outbox ports. The command service covers registration, profile revision, lifecycle transition, external-reference link/unlink, and retrieval.
+The application module exposes driving ports `VentureCommands` and `VentureQueries`, implemented by `VentureApplicationService` in `application.service`. Driven ports in `application.port.out` define tenant-scoped persistence, transaction/unit-of-work, idempotency, authorization, and outbox contracts. Use-case tests exercise these ports with in-memory fakes; they do not prove production database or outbox durability.
 
-The application contract deliberately does not select a database, broker, HTTP framework, or Foundation artifact. A production adapter must enforce tenant predicates on every repository operation and commit aggregate writes, idempotency receipts, and outbox records atomically. Same tenant/key/fingerprint replays the original result; reuse of a key with a different fingerprint must fail. The included in-memory test fixture is contract-test evidence only, not a production adapter.
-
-For now, domain and application packages share the lightweight Maven artifact to avoid a disruptive module move while M0 dependency/publication contracts remain unverified. Keep the package boundary explicit; split into separate artifacts when the verified Numou build conventions and dependency graph are available.
+The module intentionally has no concrete persistence, broker, HTTP, or identity adapter yet. Such adapters must be separate modules and depend inward on application/domain contracts. They will be added only after M0 verifies the canonical Foundation context, transaction/outbox envelope, persistence and migration conventions, and actual consumers. The CI workflow installs the shared Numou Maven parent from the Core repository and verifies the full reactor.
