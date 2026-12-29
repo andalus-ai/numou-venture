@@ -72,3 +72,14 @@ No ERP/workspace provisioning engine, deal room, opportunity marketplace, legal 
 - [ ] Verify idempotency/inbox/outbox conventions and clean external consumption of Foundation artifacts.
 
 **Decision:** Keep Venture documentation-only. Use Foundation TenantId/ExecutionContext as application-boundary candidates, but do not add dependencies or implement event delivery until publication and concrete transaction/outbox contracts are verified. Party/Organization identity and Ecosystem Participant are distinct references; Venture owns neither. Ecosystem ParticipantRelationship is not a substitute for Partnership.
+
+
+### Partnership and Ecosystem persistence follow-up (2026-12-29)
+
+- [x] Inspect Partnership aggregate, PartyRef-based participants, contextual roles, lifecycle and collaboration-arrangement terms source.
+- [x] Inspect Partnership idempotency/outbox/authorization/trusted-actor application ports as design evidence (not as Venture dependencies).
+- [x] Inspect selected Ecosystem JDBC adapters confirming global Party identity versus tenant-scoped Party↔Participant associations.
+- [ ] Verify full Ecosystem/Partnership schema migrations, Participant persistence, transaction composition and event consumers.
+- [ ] Resolve the older Ecosystem Participant aggregate and canonical Party/Organization model overlap with Core owners.
+
+**Integration decision:** Venture references Party/Organization identity and Partnership collaboration; it may optionally reference an Ecosystem Participant only for ecosystem-facing participation. It owns none of those aggregates. No automatic mapping between Ecosystem ParticipantRelationship and Partnership is allowed without a versioned adapter contract.
