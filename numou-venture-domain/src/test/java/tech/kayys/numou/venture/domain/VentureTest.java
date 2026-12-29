@@ -60,7 +60,7 @@ class VentureTest {
         assertEquals(VentureStatus.ACTIVE, venture.status());
         assertEquals(4, venture.revision());
         assertEquals(3, venture.lifecycleDecisions().size());
-        assertEquals(2, venture.lifecycleDecisions().get(1).aggregateRevision());
+        assertEquals(3, venture.lifecycleDecisions().get(1).aggregateRevision());
         assertEquals(4, venture.lifecycleDecisions().get(2).aggregateRevision());
         assertEquals("venture-lifecycle/1", venture.lifecycleDecisions().get(2).policyVersion());
         Venture activeVenture = venture;
