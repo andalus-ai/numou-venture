@@ -1,0 +1,77 @@
+# M0 — Legacy Numou source inventory and evidence gaps
+
+**Date:** 2026-12-29  
+**Status:** Partial inventory from current architecture records; direct source-tree and consumer verification remains open.
+
+## 1. Scope
+
+This document follows the initial Venture source/consumer audit. It records what can be established from the current Numou Core architecture inventory and capability matrix, and separates that evidence from unverified assumptions.
+
+No source code, POM, database schema, migration, event, API or consumer has been moved, deleted or modified by this inventory.
+
+## 2. Core repository evidence
+
+The current Core README confirms that `andalus-ai/numu` contains multiple Maven reactor roots and no single repository-root build entry point. Its Core Module Inventory reports a recursive tree snapshot of 2,445 entries and 77 POM files, with top-level `.github/`, `common/`, `core/`, `docs/`, `scripts/`, `tests/` and `tools/`; it reports no repository-root `pom.xml`.
+
+That inventory distinguishes:
+- `core/`: platform Maven aggregator and technical platform modules;
+- `common/`: separate Maven hierarchy;
+- `core/tenancy/`: canonical Core tenancy source;
+- `core/application-platform/`: separate optional platform-capability reactor;
+- `common/analytics` and `common/numou-communication`: source retained because destination acceptance and consumers are not verified.
+
+The inventory explicitly warns that an absent source directory does not prove migration acceptance, publication or consumer migration. Its tree snapshot is dated 2026-11-30 and later December reconciliation sections are appended. Treat its paths as recorded evidence requiring a fresh live-tree check before any source movement.
+
+## 3. Venture-like source findings
+
+The inspected Core Module Inventory and current Domain Capability Matrix do not identify an accepted legacy `venture` source root or a Venture aggregate as a migrated Core capability.
+
+The Domain Capability Matrix's historical 2026-11-12 source-root mapping lists `project/` among deferred roots, while the later 2026-11-30 live Core tree summary lists only `common/` and `core/` as top-level source roots. The two snapshots are not equivalent and must not be combined into a claim that a current Project source root exists or that Project migration is complete.
+
+No direct source-code search result was returned for the following terms in `andalus-ai/numu`: `venture`, `business lifecycle`, `business profile`, `enterprise`, `organization`, `portfolio`, `business registration`, `ventureId`, and `BusinessAggregate`. The GitHub code-search integration returned no indexed results in this session. This is an evidence limitation, not proof that no matching source exists.
+
+Accordingly, there is currently no evidence-based legacy Venture class/table/event/API to migrate. M0 must not invent one or create compatibility aliases for hypothetical legacy types.
+
+## 4. Adjacent Core ownership risks
+
+The Core Module Inventory classifies `core/ecosystem` provisionally as an Ecosystem capability and asks for overlap review with Identity, Commerce and marketplace ownership. The historical Domain Capability Matrix also mentions a social-graph domain under the former `core/framework/` source mapping, but that mapping predates the live-tree correction and is not proof of its current package location or owner.
+
+Before implementing any Venture-level participant, social graph, organization or relationship projection:
+- verify canonical Party/Organization IDs and public reference contracts from Identity/Ecosystem;
+- verify whether a social graph contract is still Core-owned, extracted, or merely an adapter;
+- do not interpret a security `social-graph-adapter` as ownership of the social graph domain;
+- keep participant roles and collaboration arrangements in Partnership;
+- keep canonical identity and membership authority outside Venture.
+
+The Core inventory assigns `core/workflow` to generic platform orchestration only; Venture must not introduce a second workflow engine or take ownership of capability-specific processes.
+
+## 5. Capability and migration evidence relevant to Venture
+
+The current capability matrix and catalog establish these target owners:
+- Project: generic project and portfolio lifecycle;
+- Development: feasibility, development opportunities, development plans, gates and readiness;
+- Partnership: collaboration relationships, participation and partnership lifecycle;
+- Finance: accounting, Money and Syirkah financial semantics;
+- Core: shared Foundation, Tenancy and platform composition;
+- Venture: neutral undertaking identity and lifecycle, with implementation/source migration not verified.
+
+The catalog explicitly distinguishes repository existence, architecture, implementation and migration evidence. Do not infer artifact publication or clean external dependency resolution from a repository POM or README.
+
+## 6. Required direct verification before M1
+
+A complete source/consumer audit still requires a fresh recursive Git tree and source inspection of:
+1. `andalus-ai/numu` default branch, including `core/`, `common/`, scripts, tests, POMs, migrations, workflows and generated API/event schemas.
+2. Any current or archived `project/`, `organization/`, `ecosystem/`, `social-graph`, `planning/` or business-registration source locations, with commit history where relevant.
+3. All accessible consumers of candidate classes, artifact coordinates, event names, API paths and database tables.
+4. Identity/Ecosystem public contracts for Party, Organization and social relationships.
+5. Foundation public types for DomainId/TenantId, actor context, event envelope, idempotency, outbox/inbox, concurrency and error contracts.
+6. Project and Investment portfolio ownership, including their current implementation and consumer contracts.
+7. CI, publication and clean consumer builds for every dependency Venture proposes to consume.
+
+The GitHub code-search index returned no results in this session. The available GitHub file-fetch integration can retrieve known paths but did not expose a recursive tree operation. Therefore the fresh tree and package-level inventory cannot be truthfully marked complete from this session. A local clean checkout or a working recursive-tree/code-search interface is required to close that gap.
+
+## 7. Decision
+
+**M0 remains open.** The current evidence supports the approved neutral Venture boundary and confirms that no legacy Venture source has yet been identified for migration. It does not support starting persistence, transport, or sibling adapters.
+
+The next implementation-safe step is to obtain a fresh Core checkout/tree inventory and inspect the canonical Foundation and Identity/Ecosystem contracts. Until then, keep Venture documentation-only and do not add speculative Maven modules or dependencies.
