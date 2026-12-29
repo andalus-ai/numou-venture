@@ -1,9 +1,4 @@
-package tech.kayys.numou.venture.application.service;
-
-import tech.kayys.numou.venture.application.*;
-import tech.kayys.numou.venture.application.port.in.VentureCommands;
-import tech.kayys.numou.venture.application.port.in.VentureQueries;
-import tech.kayys.numou.venture.application.port.out.*;
+package tech.kayys.numou.venture.application;
 
 import tech.kayys.numou.venture.domain.*;
 
@@ -15,7 +10,7 @@ import java.util.Objects;
  * Command use cases for the Venture aggregate. This module intentionally defines ports only;
  * adapters provide durable transactions, authorization, tenant binding and idempotency.
  */
-public final class VentureApplicationService {
+public final class VentureApplicationService implements VentureCommands, VentureQueries {
     private final VentureUnitOfWork unitOfWork;
     private final VentureAccessPolicy accessPolicy;
     private final VentureLifecyclePolicy lifecyclePolicy;
