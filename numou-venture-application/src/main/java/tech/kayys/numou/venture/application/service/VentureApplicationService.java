@@ -12,8 +12,8 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Command use cases for the Venture aggregate. This module intentionally defines ports only;
- * adapters provide durable transactions, authorization, tenant binding and idempotency.
+ * Application use-case implementation. All infrastructure interaction is expressed through
+ * application-owned outbound ports; concrete adapters are supplied by a hosting composition.
  */
 public final class VentureApplicationService implements VentureCommands, VentureQueries {
     private final VentureUnitOfWork unitOfWork;
@@ -126,10 +126,5 @@ public final class VentureApplicationService implements VentureCommands, Venture
     private VentureEvent event(String type, VentureCommandContext context, Venture venture, Instant at) {
         return new VentureEvent(type, context.tenantId(), venture.id(), venture.revision(),
                 context.actorId(), context.correlationId(), at);
-    }
-
-    @FunctionalInterface
-    private interface Mutation {
-        Venture apply(VentureTransaction transaction);
     }
 }
