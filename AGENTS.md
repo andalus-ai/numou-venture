@@ -7,7 +7,7 @@ The Numou Core AGENTS.md, capability catalog, Domain Capability Matrix, and Capa
 1. Read the README and architecture documents in this repository.
 2. Inspect existing Numou Core and sibling capability contracts before adding concepts or dependencies.
 3. Confirm that the invariant belongs to Venture. Do not duplicate Identity, Partnership, Contract, Project, Asset, Finance, Syirkah, Workflow, History, or BOS behavior.
-4. Inventory actual Maven parent/BOM versions and published artifacts. Do not invent build coordinates or assume a root Maven reactor exists.
+4. Follow the established Numou Maven reactor convention. Verify the shared `numou-parent` and any required Foundation artifacts in CI before adding dependencies.
 5. Make changes in coherent, testable increments with explicit acceptance criteria.
 
 ## Domain boundaries
@@ -20,7 +20,9 @@ The Numou Core AGENTS.md, capability catalog, Domain Capability Matrix, and Capa
 
 ## Engineering constraints
 
-- Keep domain code independent of Quarkus, CDI, HTTP, persistence frameworks, brokers, cloud SDKs, and vendor infrastructure.
+- Keep domain code independent of application, adapters, Quarkus, CDI, HTTP, persistence frameworks, brokers, cloud SDKs, and vendor infrastructure.
+- Keep application code dependent only on domain and application-owned port contracts. Keep concrete adapters in separate modules/packages and make them depend inward.
+- Use `application.port.in`, `application.port.out`, and `application.service`; callers depend on inbound ports, not concrete services.
 - Enforce tenant isolation and trusted actor context at application boundaries.
 - Use typed identifiers, explicit transitions, optimistic concurrency, idempotent commands, and revision history where appropriate.
 - Publish versioned contracts and events with tenant, actor, correlation, causation, and event identity where applicable.
@@ -38,8 +40,7 @@ Update ownership, lifecycle, ADR, and roadmap documents when boundaries or publi
 
 ## Hexagonal architecture
 
-- Follow the ports-and-adapters decision in [HEXAGONAL-ARCHITECTURE.md](docs/architecture/HEXAGONAL-ARCHITECTURE.md).
-- Domain depends only on the JDK; application depends on domain and application-owned ports; adapters depend inward.
-- Keep inbound transport, persistence, broker, identity/security, and framework wiring outside domain/application.
-- Current application classes are a partial implementation: use cases and outbound ports still share one package. Do not describe the repository as having complete adapters until concrete adapters, inbound ports, and composition wiring exist.
-- Refactor package boundaries before adding infrastructure. Preserve existing use-case behavior and test contracts during the move.
+- Follow the Maven module and ports-and-adapters structure in [HEXAGONAL-ARCHITECTURE.md](docs/architecture/HEXAGONAL-ARCHITECTURE.md).
+- Preserve the reactor boundary: `numou-venture-domain` has no dependency on application; `numou-venture-application` depends on domain; future adapter modules depend on application/domain.
+- Do not add empty adapter modules. Add a concrete adapter module only when its contracts, persistence/transport implementation, migrations, and tests are scoped and verified.
+- Keep callers dependent on inbound ports, not application service classes.
