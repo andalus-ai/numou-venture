@@ -1,4 +1,9 @@
-package tech.kayys.numou.venture.application;
+package tech.kayys.numou.venture.application.service;
+
+import tech.kayys.numou.venture.application.*;
+import tech.kayys.numou.venture.application.port.in.VentureCommands;
+import tech.kayys.numou.venture.application.port.in.VentureQueries;
+import tech.kayys.numou.venture.application.port.out.*;
 
 import tech.kayys.numou.venture.domain.*;
 
