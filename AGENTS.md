@@ -34,3 +34,12 @@ The Numou Core AGENTS.md, capability catalog, Domain Capability Matrix, and Capa
 Test domain invariants, transitions, tenant boundaries, effective dates, authorization, idempotency, concurrency, and event/outbox behavior. Add architecture tests for forbidden dependency directions. Run the narrowest available Maven reactor and report exact commands/results. Never claim unverified builds or tests.
 
 Update ownership, lifecycle, ADR, and roadmap documents when boundaries or public behavior change. Keep this file a concise policy index.
+
+
+## Hexagonal architecture
+
+- Follow the ports-and-adapters decision in [HEXAGONAL-ARCHITECTURE.md](docs/architecture/HEXAGONAL-ARCHITECTURE.md).
+- Domain depends only on the JDK; application depends on domain and application-owned ports; adapters depend inward.
+- Keep inbound transport, persistence, broker, identity/security, and framework wiring outside domain/application.
+- Current application classes are a partial implementation: use cases and outbound ports still share one package. Do not describe the repository as having complete adapters until concrete adapters, inbound ports, and composition wiring exist.
+- Refactor package boundaries before adding infrastructure. Preserve existing use-case behavior and test contracts during the move.
