@@ -44,3 +44,12 @@ The repository now contains a dependency-light Java 21 Maven domain artifact (`n
 The first increment intentionally has no Quarkus, persistence, HTTP, broker, or sibling artifact dependency. Tenant and actor identifiers are represented as UUIDs at this isolated domain boundary until canonical Foundation and trusted-actor contracts can be consumed through verified published artifacts. Application adapters must bind authenticated tenant/actor context before invoking this domain.
 
 Persistence, transactional outbox, idempotent command handling, authorization, API/event transport and production integrations are not implemented or claimed. The full M0 source/consumer audit remains open.
+
+
+## Application boundary (M2 in progress)
+
+The application package now defines command context, fail-closed authorization, tenant-scoped repository, unit-of-work, idempotency, and outbox ports. The command service covers registration, profile revision, lifecycle transition, external-reference link/unlink, and retrieval.
+
+The application contract deliberately does not select a database, broker, HTTP framework, or Foundation artifact. A production adapter must enforce tenant predicates on every repository operation and commit aggregate writes, idempotency receipts, and outbox records atomically. Same tenant/key/fingerprint replays the original result; reuse of a key with a different fingerprint must fail. The included in-memory test fixture is contract-test evidence only, not a production adapter.
+
+For now, domain and application packages share the lightweight Maven artifact to avoid a disruptive module move while M0 dependency/publication contracts remain unverified. Keep the package boundary explicit; split into separate artifacts when the verified Numou build conventions and dependency graph are available.

@@ -86,3 +86,18 @@ No ERP/workspace provisioning engine, deal room, opportunity marketplace, legal 
 - [ ] Resolve the older Ecosystem Participant aggregate and canonical Party/Organization model overlap with Core owners.
 
 **Integration decision:** Venture references Party/Organization identity and Partnership collaboration; it may optionally reference an Ecosystem Participant only for ecosystem-facing participation. It owns none of those aggregates. No automatic mapping between Ecosystem ParticipantRelationship and Partnership is allowed without a versioned adapter contract.
+
+
+### M2 application contracts — implementation increment (2026-12-29)
+
+- [x] Add trusted command context (tenant, actor, correlation) as an adapter-supplied boundary value.
+- [x] Define explicit authorization actions and fail-closed access-policy port.
+- [x] Define tenant-scoped repository port with optimistic expected-revision save contract.
+- [x] Define transaction-scoped unit-of-work, idempotency and outbox ports.
+- [x] Add command service for register, profile revision, lifecycle transition, reference link/unlink and read.
+- [x] Emit capability-owned event payloads for successful state changes; transport envelope/schema policy remains adapter-owned and unverified.
+- [x] Add application contract tests for registration/outbox, idempotent replay, fingerprint conflict and authorization denial.
+- [ ] Verify production adapter transaction rollback, durable outbox and idempotency receipts.
+- [ ] Verify canonical Foundation TenantId/ExecutionContext and actor authorization integration.
+- [ ] Split domain/application into separate published artifacts after M0 verifies repository build/publication conventions.
+- Acceptance: application use cases depend only on Venture domain and declared ports; production durability and integration are not claimed by these in-memory contract tests.
