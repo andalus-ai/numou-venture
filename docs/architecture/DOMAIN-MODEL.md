@@ -62,3 +62,16 @@ Names are illustrative; final contracts must follow Numou application convention
 - A deal may produce multiple ventures; a venture may originate from several deals. Formation references must preserve cardinality and provenance.
 - Sharia status is never inferred from a venture label. Applicable review and arrangement are explicit references to Sharia and Syirkah decisions/policies.
 - Do not promise investment returns or present forecasts as guaranteed outcomes.
+
+
+## Implemented M1 domain contract
+
+The initial Java domain artifact is deliberately isolated from framework and sibling dependencies.
+
+- `Venture` is immutable and tenant-scoped, with a typed `VentureId`, aggregate revision, current descriptive profile, profile revision history, lifecycle decision history, and external capability references.
+- Every mutation requires an expected aggregate revision. A mismatch raises `OptimisticVentureConflictException`.
+- Profile and lifecycle changes preserve actor, reason, effective timestamp, and policy version where applicable.
+- Lifecycle transitions are evaluated by a versioned `VentureLifecyclePolicy`; the initial standard graph follows the candidate transitions above.
+- External references identify a capability, resource type, and resource ID. Unlinking appends unlink metadata rather than deleting the reference.
+- The current aggregate uses UUID tenant/actor values to avoid creating duplicate Foundation identity classes while the published Foundation artifact contract remains unverified. This is a temporary integration boundary, not a second tenant/identity model.
+- No external record is loaded, copied, or mutated by Venture.
