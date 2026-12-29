@@ -17,11 +17,14 @@
 
 ## M1 — Domain foundation
 
-- Define typed VentureId and tenant-scoped aggregate.
-- Implement registration, profile revision, and lifecycle transitions.
-- Add transition policy, effective-date, revision, and optimistic-concurrency invariants.
-- Test valid/invalid transitions, tenant boundaries, and historical immutability.
-- Acceptance: framework-neutral domain module builds and tests independently.
+- [x] Define typed VentureId and tenant-scoped aggregate boundary.
+- [x] Implement registration, profile revision, and lifecycle transitions.
+- [x] Add versioned transition policy, actor/reason provenance, revision checks, and monotonic operation-time checks.
+- [x] Add append-only capability references with explicit unlink history.
+- [x] Add focused JUnit domain tests for registration, profile history, transitions, stale revisions, terminal states and reference history.
+- [ ] Run Maven tests in CI/local environment; this execution environment could not reach GitHub to obtain a checkout, so build/test execution is not yet verified.
+- [ ] Replace UUID tenant/actor boundary values with canonical Foundation context through a verified dependency/adapter contract.
+- Acceptance: framework-neutral domain module builds and tests independently; tenant/actor binding is enforced by application adapters.
 
 ## M2 — Application contracts
 
