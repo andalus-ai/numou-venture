@@ -7,12 +7,13 @@
 - [x] Inspect Project, Partnership, Finance Syirkah, Construction and Numou capability ownership documents.
 - [x] Inspect representative Project aggregate and legacy Project financial-shaped types.
 - [x] Record initial source-to-owner dispositions and explicit no-move/no-delete safeguards.
-- [ ] Inspect original Numou monorepo source roots, APIs, events, migrations, tests and consumers.
+- [x] Review the recorded Core M0 live-tree/POM inventory and current capability ownership matrix.
+- [ ] Reconcile the inventory against a fresh recursive Core tree and inspect candidate source packages, APIs, events, migrations, tests and consumers (code-search/tree access was unavailable in this pass).
 - [x] Inspect Development and BOSS ownership boundaries; confirm Deal repository is currently empty.
-- [ ] Inspect Contract, Asset, History, Workflow and Foundation contracts in greater depth.
-- [ ] Inspect the general Opportunity/Social discovery contract separately from DevelopmentOpportunity.
+- [ ] Inspect Identity/Ecosystem and Foundation public contracts, then Contract, Asset, History and Workflow contracts in greater depth.
+- [ ] Inspect the general Opportunity/Social discovery contract separately from DevelopmentOpportunity; verify Core social-graph ownership and avoid treating adapters as domain owners.
 - [ ] Complete consumer/deployment inventory and verify published parent/BOM/dependency contracts.
-- Acceptance: complete ownership and migration inventory reviewed before implementation. Initial evidence and gaps: [M0 Source and Consumer Audit](architecture/M0-SOURCE-AND-CONSUMER-AUDIT.md).
+- Acceptance: complete ownership and migration inventory reviewed before implementation. Evidence: [M0 Source and Consumer Audit](architecture/M0-SOURCE-AND-CONSUMER-AUDIT.md) and [M0 Legacy Source Inventory](architecture/M0-LEGACY-SOURCE-INVENTORY.md). M0 remains open; no speculative implementation is authorized.
 
 ## M1 — Domain foundation
 
