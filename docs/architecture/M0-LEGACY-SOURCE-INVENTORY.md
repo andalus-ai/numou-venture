@@ -45,6 +45,17 @@ Before implementing any Venture-level participant, social graph, organization or
 
 The Core inventory assigns `core/workflow` to generic platform orchestration only; Venture must not introduce a second workflow engine or take ownership of capability-specific processes.
 
+
+## 4.1 Direct POM inspection: Ecosystem, Social Graph and Foundation
+
+The current `core/pom.xml` explicitly aggregates `core/ecosystem/` and `core/foundation/`. The Ecosystem domain POM describes the following domain concepts: `Participant`, `Capability`, `ProviderCapability`, `ParticipantRelationship` and `EcosystemContract`. Its application POM describes use cases for registering participants, publishing capabilities, declaring provider capabilities, establishing participant relationships and recording ecosystem contracts.
+
+This is a concrete overlap risk that must be resolved before Venture or Partnership introduces another participant/relationship registry. Do not assume Ecosystem Participant is the same thing as canonical Identity Party, Partnership, or Venture. The POM descriptions establish declared vocabulary and module dependencies, not the exact invariants or production behavior. Inspect the actual domain source and public APIs before deciding whether Venture stores only typed Party/Organization references and whether Partnership must integrate with Ecosystem.
+
+The Core BOM contains dependency-management entries for `numou-social-graph-domain`, `numou-social-graph-spi`, `numou-social-graph-application` and `numou-social-graph-persistence-jdbc`, and includes a comment saying Social Graph is Core-owned. However, the inspected `core/pom.xml` module list does not include a Social Graph reactor, and direct fetches of plausible `core/social-graph/`, `core/framework/social-graph/` and `common/social-graph/` POM paths returned not found. Therefore the BOM entries do not prove that Social Graph source is present, aggregated, published or consumable. Treat Social Graph as a declared ownership intent with unresolved source/build/publication status, not as a verified dependency. The earlier historical matrix reference to a social-graph-adapter under Security is likewise not evidence of Social Graph domain ownership.
+
+The Core Foundation aggregator POM declares five modules: `numou-foundation-kernel`, `numou-foundation-domain`, `numou-foundation-application`, `numou-foundation-testing` and `numou-foundation-adapter`. The Foundation domain aggregator inherits from `numou-framework:0.1.0-SNAPSHOT`, while the shared parent POM defines `numou-parent:0.1.0-SNAPSHOT` and Quarkus platform version `4.0.2`. The repository's own extraction strategy requires a clean consumer build and publication verification before treating parent, BOM or Foundation coordinates as externally consumable. Venture must not assume these coordinates are available from a package registry simply because they are declared in POMs.
+
 ## 5. Capability and migration evidence relevant to Venture
 
 The current capability matrix and catalog establish these target owners:
