@@ -75,3 +75,16 @@ The initial Java domain artifact is deliberately isolated from framework and sib
 - External references identify a capability, resource type, and resource ID. Unlinking appends unlink metadata rather than deleting the reference.
 - The current aggregate uses UUID tenant/actor values to avoid creating duplicate Foundation identity classes while the published Foundation artifact contract remains unverified. This is a temporary integration boundary, not a second tenant/identity model.
 - No external record is loaded, copied, or mutated by Venture.
+
+## Aggregate integrity invariants
+
+The implemented aggregate constructor validates its own persisted-state shape before accepting an instance:
+
+- Aggregate revision equals registration plus every subsequent profile revision, lifecycle decision, reference link, and reference unlink.
+- Profile revision numbers are contiguous and ordered from one.
+- Lifecycle decision aggregate revisions are strictly increasing and cannot exceed the aggregate revision.
+- Current lifecycle status matches the latest recorded lifecycle decision (or PROPOSED when no transition has occurred).
+- Profile, lifecycle, and reference audit timestamps fall within the aggregate's creation/update interval.
+- Unlinking contributes a separate aggregate revision while retaining the original reference record.
+
+These checks are domain invariants, not a persistence/reconstitution API. A durable adapter must still load all required history consistently and use optimistic concurrency when saving.
