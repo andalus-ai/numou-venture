@@ -43,11 +43,11 @@ The repository contains a Java 21 Maven reactor with a framework-neutral `numou-
 
 The first increment intentionally has no Quarkus, persistence, HTTP, broker, or sibling artifact dependency. Tenant and actor identifiers are represented as UUIDs at this isolated domain boundary until canonical Foundation and trusted-actor contracts can be consumed through verified published artifacts. Application adapters must bind authenticated tenant/actor context before invoking this domain.
 
-Persistence, transactional outbox, idempotent command handling, authorization, API/event transport and production integrations are not implemented or claimed. The full M0 source/consumer audit remains open.
+The application module now defines idempotent command, authorization, repository, unit-of-work, and outbox contracts. Their in-memory tests do not establish production persistence, transactional outbox, or durable idempotency guarantees. The full M0 source/consumer audit remains open.
 
 
 ## Application boundary (M2)
 
-The application module exposes driving ports `VentureCommands` and `VentureQueries`, implemented by `VentureApplicationService` in `application.service`. Driven ports in `application.port.out` define tenant-scoped persistence, transaction/unit-of-work, idempotency, authorization, and outbox contracts. Use-case tests exercise these ports with in-memory fakes; they do not prove production database or outbox durability.
+The application module exposes driving ports `VentureCommands` and `VentureQueries`, implemented by `VentureApplicationService` in `application.service`. Driven ports in `application.port.out` define tenant-scoped persistence, transaction/unit-of-work, idempotency, authorization, and outbox contracts. Use-case tests exercise these ports with in-memory fakes; they do not prove production database or outbox durability. The command surface includes generic source-based formation: it pins an external source revision, records immutable acceptance provenance, and requires tenant-scoped atomic source deduplication. It deliberately does not depend on Deal or fetch source records.
 
 The module intentionally has no concrete persistence, broker, HTTP, or identity adapter yet. Such adapters must be separate modules and depend inward on application/domain contracts. They will be added only after M0 verifies the canonical Foundation context, transaction/outbox envelope, persistence and migration conventions, and actual consumers. The CI workflow installs the shared Numou Maven parent from the Core repository and verifies the full reactor.
