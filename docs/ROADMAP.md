@@ -115,17 +115,9 @@ No ERP/workspace provisioning engine, deal room, opportunity marketplace, legal 
 **Decision:** No new Venture integration dependency or adapter is introduced. Identity, Asset, Document, History, Contract and Workflow remain externally owned. M0 stays open until source-level public contracts, persistence/transaction behavior, consumers and artifact publication are verified.
 
 
-### Hexagonal architecture baseline (2026-12-29)
+### Initial documentation-only hexagonal attempt (superseded)
 
-- [x] Record ports-and-adapters decision and inward-only dependency rules.
-- [x] Document the current partial state accurately: framework-neutral domain; application use cases and outbound ports in one package; no concrete inbound/outbound adapters or composition root.
-- [x] Add package-level boundary markers for domain, application, inbound/outbound adapter targets, and bootstrap composition.
-- [ ] Refactor application contracts into `application.port.in` and `application.port.out`, with use-case implementations in `application.service`; preserve behavior and verify imports/tests.
-- [ ] Add architecture dependency tests using an established Numou convention or a verified lightweight mechanism.
-- [ ] Implement concrete persistence/outbox/security adapters only after M0 verifies Foundation, transaction, migration, and publication contracts.
-- [ ] Add an inbound adapter only when an actual consumer and versioned API contract are confirmed.
-
-**Decision:** This increment establishes the architecture contract and package boundaries; it does not claim that Venture now has a complete hexagonal runtime. Keep the current single lightweight Maven artifact until repository-wide build conventions and artifact publication are verified.
+The first attempt added only architecture documentation and empty package markers. That was not sufficient and has been replaced by the real Maven reactor and package refactor tracked below. No empty adapter/bootstrap module is retained.
 
 
 ### Maven reactor and hexagonal implementation (2026-12-29)
@@ -136,7 +128,7 @@ No ERP/workspace provisioning engine, deal room, opportunity marketplace, legal 
 - [x] Split application driving ports (`VentureCommands`, `VentureQueries`), driven ports (`application.port.out`), and service implementation (`application.service`).
 - [x] Add ArchUnit tests for domain/application dependency direction and inbound-port isolation.
 - [x] Add CI that checks out Numou Core, installs the shared parent, and verifies the full Venture Maven reactor.
-- [ ] Confirm CI passes and correct any reactor/import/test failures.
+- [x] Confirm CI passes and correct any reactor/import/test failures (Java 21 Maven reactor and ArchUnit tests passed in GitHub Actions run 52467644938).
 - [ ] Add a concrete adapter module only after M0 verifies Foundation, persistence, migration, transaction/outbox and consumer contracts.
 
 **Decision:** Follow the actual Numou module convention demonstrated by `numou-bos` and `numou-syirkah`, and the explicit application port layout demonstrated by `numou-deal`. No empty adapter/bootstrap module is added. Domain and application are real Maven artifacts; adapter modules will represent real implementations when justified.
