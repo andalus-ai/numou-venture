@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class VentureApplicationServiceTest {
     private static final UUID TENANT = UUID.randomUUID();
+    private static final UUID OTHER_TENANT = UUID.randomUUID();
     private static final UUID ACTOR = UUID.randomUUID();
     private static final Instant NOW = Instant.parse("2026-12-29T00:00:00Z");
 
@@ -20,7 +21,7 @@ class VentureApplicationServiceTest {
     void registerPersistsAggregateAndAppendsOutboxWithinUnitOfWork() {
         Fixture fixture = new Fixture();
         Venture result = fixture.service.register(fixture.context, "register-1", "profile:v1",
-                profile(), "Initial registration");
+                profile("Example"), "Initial registration");
 
         assertEquals(VentureStatus.PROPOSED, result.status());
         assertEquals(result, fixture.repository.findById(fixture.context, result.id()).orElseThrow());
@@ -31,12 +32,12 @@ class VentureApplicationServiceTest {
     }
 
     @Test
-    void repeatedCommandKeyAndFingerprintReplaysOriginalResult() {
+    void repeatedCommandKeyAndFingerprintReplaysOriginalResultWithoutDuplicateWrites() {
         Fixture fixture = new Fixture();
         Venture first = fixture.service.register(fixture.context, "register-1", "profile:v1",
-                profile(), "Initial registration");
+                profile("Example"), "Initial registration");
         Venture replay = fixture.service.register(fixture.context, "register-1", "profile:v1",
-                profile(), "Initial registration");
+                profile("Example"), "Initial registration");
 
         assertEquals(first.id(), replay.id());
         assertEquals(1, fixture.rows.size());
@@ -47,25 +48,102 @@ class VentureApplicationServiceTest {
     void sameIdempotencyKeyWithDifferentFingerprintIsRejected() {
         Fixture fixture = new Fixture();
         fixture.service.register(fixture.context, "register-1", "profile:v1",
-                profile(), "Initial registration");
+                profile("Example"), "Initial registration");
 
         assertThrows(IllegalStateException.class, () -> fixture.service.register(
-                fixture.context, "register-1", "profile:v2", profile(), "Changed request"));
+                fixture.context, "register-1", "profile:v2", profile("Changed"), "Changed request"));
+        assertEquals(1, fixture.rows.size());
+        assertEquals(1, fixture.outbox.size());
     }
 
     @Test
-    void authorizationIsRequiredBeforeCommandExecution() {
+    void idempotencyKeysAreScopedToTenant() {
+        Fixture fixture = new Fixture();
+        Venture first = fixture.service.register(fixture.context, "same-key", "profile:v1",
+                profile("Tenant one"), "Initial registration");
+        VentureCommandContext otherContext = new VentureCommandContext(OTHER_TENANT, ACTOR, "corr-2");
+        Venture second = fixture.service.register(otherContext, "same-key", "profile:v1",
+                profile("Tenant two"), "Initial registration");
+
+        assertNotEquals(first.id(), second.id());
+        assertEquals(2, fixture.rows.size());
+        assertTrue(fixture.repository.findById(fixture.context, second.id()).isEmpty());
+        assertTrue(fixture.repository.findById(otherContext, first.id()).isEmpty());
+        assertEquals(2, fixture.outbox.size());
+    }
+
+    @Test
+    void outboxFailureRollsBackAggregateAndIdempotencyReceipt() {
+        Fixture fixture = new Fixture();
+        fixture.failOutbox = true;
+
+        assertThrows(IllegalStateException.class, () -> fixture.service.register(
+                fixture.context, "register-rollback", "profile:v1",
+                profile("Example"), "Initial registration"));
+        assertTrue(fixture.rows.isEmpty());
+        assertTrue(fixture.outbox.isEmpty());
+        assertTrue(fixture.receipts.isEmpty());
+
+        fixture.failOutbox = false;
+        Venture retry = fixture.service.register(fixture.context, "register-rollback", "profile:v1",
+                profile("Example"), "Initial registration");
+        assertEquals(VentureStatus.PROPOSED, retry.status());
+        assertEquals(1, fixture.rows.size());
+        assertEquals(1, fixture.outbox.size());
+    }
+
+    @Test
+    void profileMutationUsesExpectedRevisionAndEmitsRevisionedEvent() {
+        Fixture fixture = new Fixture();
+        Venture created = fixture.service.register(fixture.context, "register-1", "profile:v1",
+                profile("Example"), "Initial registration");
+
+        Venture updated = fixture.service.reviseProfile(fixture.context, created.id(), 1,
+                "revise-1", "profile:v2", profile("Renamed"), "Name correction");
+
+        assertEquals(2, updated.revision());
+        assertEquals("Renamed", updated.profile().name());
+        assertEquals("VentureProfileRevised", fixture.outbox.getLast().eventType());
+        assertEquals(2, fixture.outbox.getLast().aggregateRevision());
+        assertThrows(OptimisticVentureConflictException.class, () ->
+                fixture.service.reviseProfile(fixture.context, created.id(), 1,
+                        "revise-stale", "profile:v3", profile("Stale"), "Stale update"));
+        assertEquals(2, fixture.outbox.size());
+    }
+
+    @Test
+    void lifecycleTransitionAndReferenceCommandsPersistTheirOwnEvents() {
+        Fixture fixture = new Fixture();
+        Venture created = fixture.service.register(fixture.context, "register-1", "profile:v1",
+                profile("Example"), "Initial registration");
+
+        Venture forming = fixture.service.transition(fixture.context, created.id(), 1,
+                "transition-1", "status:forming", VentureStatus.FORMING, "Formation started");
+        Venture linked = fixture.service.linkReference(fixture.context, forming.id(), 2,
+                "link-1", "reference:partnership:123", "partnership", "Partnership", "123",
+                "Collaboration established");
+
+        assertEquals(3, linked.revision());
+        assertEquals("VentureLifecycleTransitioned", fixture.outbox.get(1).eventType());
+        assertEquals("VentureReferenceLinked", fixture.outbox.get(2).eventType());
+        assertEquals(1, linked.references().size());
+    }
+
+    @Test
+    void authorizationIsRequiredForCommandsAndReads() {
         Fixture fixture = new Fixture();
         fixture.allow = false;
 
         assertThrows(SecurityException.class, () -> fixture.service.register(
-                fixture.context, "register-1", "profile:v1", profile(), "Initial registration"));
+                fixture.context, "register-1", "profile:v1", profile("Example"), "Initial registration"));
+        assertThrows(SecurityException.class, () -> fixture.service.get(
+                fixture.context, VentureId.generate()));
         assertTrue(fixture.rows.isEmpty());
         assertTrue(fixture.outbox.isEmpty());
     }
 
-    private static VentureProfile profile() {
-        return new VentureProfile("Example", "Purpose", "Scope", "", Map.of());
+    private static VentureProfile profile(String name) {
+        return new VentureProfile(name, "Purpose", "Scope", "", Map.of());
     }
 
     private static final class Fixture {
@@ -74,44 +152,61 @@ class VentureApplicationServiceTest {
         final Map<String, Receipt> receipts = new HashMap<>();
         final Repository repository = new Repository();
         boolean allow = true;
+        boolean failOutbox;
         final VentureCommandContext context = new VentureCommandContext(TENANT, ACTOR, "corr-1");
         final VentureApplicationService service = new VentureApplicationService(
-                new VentureUnitOfWork() {
-                    @Override
-                    public <T> T execute(Function<VentureTransaction, T> work) {
-                        return work.apply(new VentureTransaction() {
-                            @Override public VentureRepository ventures() { return repository; }
-                            @Override public VentureOutbox outbox() { return outbox::add; }
-                            @Override public VentureIdempotency idempotency() {
-                                return new VentureIdempotency() {
-                                    @Override
-                                    public <R> R execute(UUID tenantId, String key, String fingerprint,
-                                                          java.util.function.Supplier<R> operation) {
-                                        String receiptKey = tenantId + ":" + key;
-                                        Receipt existing = receipts.get(receiptKey);
-                                        if (existing != null) {
-                                            if (!existing.fingerprint.equals(fingerprint)) {
-                                                throw new IllegalStateException("idempotency key reused with another fingerprint");
-                                            }
-                                            @SuppressWarnings("unchecked") R result = (R) existing.result;
-                                            return result;
-                                        }
-                                        R result = operation.get();
-                                        receipts.put(receiptKey, new Receipt(fingerprint, result));
-                                        return result;
-                                    }
-                                };
-                            }
-                        });
-                    }
-                },
+                this::inTransaction,
                 (ctx, action, id) -> { if (!allow) throw new SecurityException("denied"); },
                 StandardVentureLifecyclePolicy.INSTANCE,
                 Clock.fixed(NOW, ZoneOffset.UTC));
 
+        private <T> T inTransaction(Function<VentureTransaction, T> work) {
+            Map<String, Venture> rowsBefore = new HashMap<>(rows);
+            List<VentureEvent> outboxBefore = new ArrayList<>(outbox);
+            Map<String, Receipt> receiptsBefore = new HashMap<>(receipts);
+            try {
+                return work.apply(new VentureTransaction() {
+                    @Override public VentureRepository ventures() { return repository; }
+                    @Override public VentureOutbox outbox() {
+                        return event -> {
+                            if (failOutbox) throw new IllegalStateException("simulated outbox failure");
+                            outbox.add(event);
+                        };
+                    }
+                    @Override public VentureIdempotency idempotency() {
+                        return new VentureIdempotency() {
+                            @Override
+                            public <R> R execute(UUID tenantId, String key, String fingerprint,
+                                                  java.util.function.Supplier<R> operation) {
+                                String receiptKey = tenantId + ":" + key;
+                                Receipt existing = receipts.get(receiptKey);
+                                if (existing != null) {
+                                    if (!existing.fingerprint().equals(fingerprint)) {
+                                        throw new IllegalStateException("idempotency key reused with another fingerprint");
+                                    }
+                                    @SuppressWarnings("unchecked") R replay = (R) existing.result();
+                                    return replay;
+                                }
+                                R result = operation.get();
+                                receipts.put(receiptKey, new Receipt(fingerprint, result));
+                                return result;
+                            }
+                        };
+                    }
+                });
+            } catch (RuntimeException | Error failure) {
+                rows.clear();
+                rows.putAll(rowsBefore);
+                outbox.clear();
+                outbox.addAll(outboxBefore);
+                receipts.clear();
+                receipts.putAll(receiptsBefore);
+                throw failure;
+            }
+        }
+
         final class Repository implements VentureRepository {
             @Override public Optional<Venture> findById(VentureCommandContext ctx, VentureId id) {
-                if (!TENANT.equals(ctx.tenantId())) return Optional.empty();
                 return Optional.ofNullable(rows.get(ctx.tenantId() + ":" + id));
             }
             @Override public void insert(Venture venture) {
