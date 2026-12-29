@@ -61,8 +61,9 @@ class VentureTest {
         assertEquals(4, venture.revision());
         assertEquals(3, venture.lifecycleDecisions().size());
         assertEquals("venture-lifecycle/1", venture.lifecycleDecisions().get(2).policyVersion());
+        Venture activeVenture = venture;
         assertThrows(IllegalStateException.class,
-                () -> venture.transition(4, VentureStatus.CANCELLED, ACTOR, "Invalid",
+                () -> activeVenture.transition(4, VentureStatus.CANCELLED, ACTOR, "Invalid",
                         StandardVentureLifecyclePolicy.INSTANCE, T0.plusSeconds(4)));
     }
 
