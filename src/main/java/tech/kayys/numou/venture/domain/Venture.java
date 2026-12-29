@@ -66,7 +66,7 @@ public final class Venture {
         checkRevision(expectedRevision);
         Objects.requireNonNull(target, "target cannot be null");
         Objects.requireNonNull(policy, "policy cannot be null");
-        requireMutable(at);
+        requireTransitionable(at);
         if (!policy.allows(status, target)) {
             throw new IllegalStateException("transition is not allowed: " + status + " -> " + target);
         }
@@ -126,7 +126,15 @@ public final class Venture {
 
     private void requireMutable(Instant at) {
         Objects.requireNonNull(at, "at cannot be null");
-        if (status.isTerminal()) throw new IllegalStateException("terminal venture cannot be changed");
+        if (status == VentureStatus.COMPLETED || status.isTerminal()) {
+            throw new IllegalStateException("completed or terminal venture content cannot be changed");
+        }
+        if (at.isBefore(updatedAt)) throw new IllegalArgumentException("operation time cannot precede updatedAt");
+    }
+
+    private void requireTransitionable(Instant at) {
+        Objects.requireNonNull(at, "at cannot be null");
+        if (status.isTerminal()) throw new IllegalStateException("terminal venture cannot transition");
         if (at.isBefore(updatedAt)) throw new IllegalArgumentException("operation time cannot precede updatedAt");
     }
 
