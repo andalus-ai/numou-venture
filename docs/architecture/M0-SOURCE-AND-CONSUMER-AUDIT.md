@@ -71,9 +71,9 @@ The inspected BOSS README and AGENTS define BOSS as business-application composi
 
 Consequently, Venture must not provision tenants, install application packages, resolve capability compatibility, create workspaces as a lifecycle side effect, or own a product suite. A Venture may be associated with zero or more BOSS workspaces. Workspace creation, suite installation, entitlement, actor authorization, resource authorization and Venture activation are separate decisions.
 
-## 3.8 Deal repository is currently empty; formation integration is blocked on a source contract
+## 3.8 Initial Deal repository snapshot and subsequent follow-up
 
-The inspected `andalus-ai/numou-deal` repository returned GitHub's explicit empty-repository response for README, AGENTS and root POM. There is therefore no current Deal source contract, implementation, event schema or Maven module to integrate against in that repository.
+At the time of the initial M0 inspection, `andalus-ai/numou-deal` returned an empty-repository response for README, AGENTS and root POM, so no Deal-to-Venture handoff contract could be verified. A later 2026-12-29 follow-up inspection found a new `numou-deal-domain` implementation with explicit `application.port.in`, `application.port.out`, and `application.service` packages and a documented hexagonal dependency rule. This supersedes the repository-empty observation, but does not yet establish an accepted Deal formation/handoff contract, event schema or consumer contract for Venture. Do not infer those interfaces from the existence of the Deal domain/application skeleton.
 
 Do not invent a Deal API, dependency coordinate or event name. The Deal-to-Venture formation handoff remains a design target only until Deal has a reviewed public contract and source/consumer inventory. The eventual handoff should pin the accepted source revision and be tenant-scoped, actor-authorized, idempotent and replay-safe.
 
