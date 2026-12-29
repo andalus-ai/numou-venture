@@ -101,3 +101,10 @@ The source also exposes unresolved overlap: Participant still stores its own cod
 The live Foundation source tree confirms typed TenantId, ExecutionContext (tenant, actor, correlation/causation and trace context), AggregateRoot/DomainEvent, UnitOfWork, EventPublisher and adapter TenantContext. The DomainEvent contract intentionally excludes tenant/aggregate/correlation metadata, placing those in the integration envelope. UnitOfWork and EventPublisher are ports; their presence does not prove transactional outbox delivery. No standard idempotency receipt, outbox/inbox envelope or Venture authorization contract was verified in the inspected paths. See audit section 7.3 for implications.
 
 The Ecosystem and Foundation source directories were recursively listed through the Git tree API and selected source files were fetched. This closes part of the earlier source-path uncertainty but does not complete the original monorepo, migration, consumer, persistence, or publication inventory.
+
+
+## 4.4 Partnership and Ecosystem persistence source evidence
+
+The live Partnership source tree confirms a tenant-scoped Partnership aggregate composed of canonical PartyRef participants and contextual PartnershipRole values, with distinct collaboration lifecycle and participant withdrawal. CollaborationArrangement is a Partnership-owned versioned terms aggregate, explicitly not a legal contract, workflow or ledger. Its application layer defines tenant-scoped idempotency, outbox, authorization, unit-of-work and trusted actor ports. These contracts support referencing Partnership from Venture rather than duplicating its participants, roles, arrangements or approvals.
+
+Selected Ecosystem JDBC adapters confirm that canonical Party identity is global/non-tenant-owned and protected by optimistic lifecycle version checks, while PartyParticipantAssociation is tenant-scoped for reads and writes. This demonstrates the intended distinction between global identity and tenant-specific business participation. The full schema/migration, Participant persistence, cross-aggregate validation, and concrete outbox transaction behavior remain unverified.
