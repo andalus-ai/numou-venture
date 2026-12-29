@@ -174,19 +174,23 @@ class VentureApplicationServiceTest {
                         };
                     }
                     @Override public VentureIdempotency idempotency() {
-                        return (tenantId, key, fingerprint, operation) -> {
-                            String receiptKey = tenantId + ":" + key;
-                            Receipt existing = receipts.get(receiptKey);
-                            if (existing != null) {
-                                if (!existing.fingerprint().equals(fingerprint)) {
-                                    throw new IllegalStateException("idempotency key reused with another fingerprint");
+                        return new VentureIdempotency() {
+                            @Override
+                            public <R> R execute(UUID tenantId, String key, String fingerprint,
+                                                  java.util.function.Supplier<R> operation) {
+                                String receiptKey = tenantId + ":" + key;
+                                Receipt existing = receipts.get(receiptKey);
+                                if (existing != null) {
+                                    if (!existing.fingerprint().equals(fingerprint)) {
+                                        throw new IllegalStateException("idempotency key reused with another fingerprint");
+                                    }
+                                    @SuppressWarnings("unchecked") R replay = (R) existing.result();
+                                    return replay;
                                 }
-                                @SuppressWarnings("unchecked") T replay = (T) existing.result();
-                                return replay;
+                                R result = operation.get();
+                                receipts.put(receiptKey, new Receipt(fingerprint, result));
+                                return result;
                             }
-                            T result = operation.get();
-                            receipts.put(receiptKey, new Receipt(fingerprint, result));
-                            return result;
                         };
                     }
                 });
