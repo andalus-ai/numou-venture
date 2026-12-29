@@ -5,6 +5,7 @@ import tech.kayys.numou.venture.domain.Venture;
 import tech.kayys.numou.venture.domain.VentureId;
 import tech.kayys.numou.venture.domain.VentureProfile;
 import tech.kayys.numou.venture.domain.VentureStatus;
+import tech.kayys.numou.venture.domain.VentureFormationSource;
 
 import java.util.UUID;
 
@@ -12,6 +13,10 @@ import java.util.UUID;
 public interface VentureCommands {
     Venture register(VentureCommandContext context, String idempotencyKey,
                      String fingerprint, VentureProfile profile, String reason);
+
+    Venture formFromSource(VentureCommandContext context, String idempotencyKey,
+                           String fingerprint, VentureProfile profile,
+                           VentureFormationSource source, String reason);
 
     Venture reviseProfile(VentureCommandContext context, VentureId id, long expectedRevision,
                           String idempotencyKey, String fingerprint,
