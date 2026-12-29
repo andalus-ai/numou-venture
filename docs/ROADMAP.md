@@ -29,7 +29,8 @@
 ## M2 — Application contracts
 
 - Define trusted actor/tenant context and authorization ports.
-- Define register, revise, transition, link-reference, and formation-handoff use cases.
+- [x] Define register, revise, transition, link-reference, and source-based formation-handoff use cases.
+- [ ] Bind source-based formation to the reviewed Deal contract; the generic source contract deliberately does not depend on Deal.
 - Define idempotency, repository, unit-of-work, and outbox ports aligned with Foundation.
 - Acceptance: tests prove authorization, idempotency, concurrency, and atomic state/outbox behavior.
 
@@ -132,3 +133,15 @@ The first attempt added only architecture documentation and empty package marker
 - [ ] Add a concrete adapter module only after M0 verifies Foundation, persistence, migration, transaction/outbox and consumer contracts.
 
 **Decision:** Follow the actual Numou module convention demonstrated by `numou-bos` and `numou-syirkah`, and the explicit application port layout demonstrated by `numou-deal`. No empty adapter/bootstrap module is added. Domain and application are real Maven artifacts; adapter modules will represent real implementations when justified.
+
+
+### Source-based formation handoff (2026-12-29)
+
+- [x] Add a capability-neutral source identity containing source capability, resource type, resource ID, and accepted source revision.
+- [x] Persist immutable formation provenance on Venture: accepted source revision, accepting actor, reason, and acceptance time.
+- [x] Add an application command with a separate authorization action.
+- [x] Define tenant-scoped source lookup and an atomic insert-if-absent repository contract so retries with different command keys cannot create duplicate Ventures.
+- [x] Emit a formation event carrying the pinned source provenance.
+- [x] Add domain and application tests for source revision validation, provenance preservation, duplicate delivery, and changed-source-revision rejection.
+
+**Boundary:** This is a generic handoff contract, not a Deal adapter. It does not fetch or trust a source record itself. A caller must first authorize and validate the source decision, then pass its immutable identity and revision. The production repository must implement the uniqueness guarantee atomically; the in-memory test fixture is behavioral evidence only. Deal integration remains gated on a reviewed Deal public contract and consumer contract.
