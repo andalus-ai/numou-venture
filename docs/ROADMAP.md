@@ -8,7 +8,8 @@
 - [x] Inspect representative Project aggregate and legacy Project financial-shaped types.
 - [x] Record initial source-to-owner dispositions and explicit no-move/no-delete safeguards.
 - [x] Review the recorded Core M0 live-tree/POM inventory and current capability ownership matrix.
-- [ ] Reconcile the inventory against a fresh recursive Core tree and inspect candidate source packages, APIs, events, migrations, tests and consumers (code-search/tree access was unavailable in this pass).
+- [x] Retrieve a fresh recursive tree for the current `numu/core` subtree and inspect selected Ecosystem, Foundation, Identity contract and Reliability source packages.
+- [ ] Reconcile the full monorepo (`common/`, developer-platform, scripts), all candidate migrations, APIs/events, tests, consumers and deployments.
 - [x] Inspect Development and BOSS ownership boundaries. The initial Deal repository was empty; a later follow-up found a domain/application skeleton, but no Venture handoff contract is verified.
 - [x] Inspect Identity, Asset, History and Document ownership/build contracts at repository overview/POM/architecture level; exact Identity reference source and concrete adapter behavior remain open.\n- [ ] Locate and inspect authoritative Contract and Workflow public contracts.
 - [ ] Inspect the general Opportunity/Social discovery contract separately from DevelopmentOpportunity; verify Core social-graph ownership and avoid treating adapters as domain owners.
@@ -29,7 +30,8 @@
 ## M2 — Application contracts
 
 - Define trusted actor/tenant context and authorization ports.
-- Define register, revise, transition, link-reference, and formation-handoff use cases.
+- [x] Define register, revise, transition, link-reference, and source-based formation-handoff use cases.
+- [ ] Bind source-based formation to the reviewed Deal contract; the generic source contract deliberately does not depend on Deal.
 - Define idempotency, repository, unit-of-work, and outbox ports aligned with Foundation.
 - Acceptance: tests prove authorization, idempotency, concurrency, and atomic state/outbox behavior.
 
@@ -72,7 +74,8 @@ No ERP/workspace provisioning engine, deal room, opportunity marketplace, legal 
 - [ ] Resolve the parallel Party/Organization versus legacy Participant model surface with Core/Ecosystem owners; verify identity/participant reference semantics and any migration/crosswalk.
 - [ ] Verify concrete Ecosystem transaction/outbox implementation, persistence mappings/migrations and event consumers.
 - [ ] Inspect Partnership source contracts for relationship mapping; inspect Identity, Contract, Asset, History and Workflow public contracts.
-- [ ] Verify idempotency/inbox/outbox conventions and clean external consumption of Foundation artifacts.\n- [ ] Verify Identity SubjectReference and Asset reference public artifacts; inspect concrete History/Asset transaction and migration implementations.
+- [ ] Verify idempotency/inbox/outbox conventions and clean external consumption of Foundation artifacts.\n- [x] Verify the source shape and semantics of Identity `CanonicalSubjectReference`.
+- [ ] Verify clean external consumption of Identity/Asset/Foundation/Reliability artifacts; inspect concrete History/Asset transaction and migration implementations.
 
 **Decision:** Keep Venture documentation-only. Use Foundation TenantId/ExecutionContext as application-boundary candidates, but do not add dependencies or implement event delivery until publication and concrete transaction/outbox contracts are verified. Party/Organization identity and Ecosystem Participant are distinct references; Venture owns neither. Ecosystem ParticipantRelationship is not a substitute for Partnership.
 
@@ -105,7 +108,7 @@ No ERP/workspace provisioning engine, deal room, opportunity marketplace, legal 
 
 ### M0 cross-capability contract follow-up (2026-12-29)
 
-- [x] Review Identity ownership/build contract and declared subject-reference module; exact reference source and publication remain unverified.
+- [x] Locate and inspect `numou-identity-contract` source (`CanonicalSubjectReference`); clean external publication/resolution remains unverified.
 - [x] Review Asset reactor/module boundaries and declared domain/SPI layering; public reference and persistence contracts remain unverified.
 - [x] Review History historical-knowledge versus operational-event boundary and declared PostgreSQL/outbox architecture.
 - [x] Review Document ownership contract for immutable document versions, storage separation, tenant authorization and outbox delivery.
@@ -132,3 +135,27 @@ The first attempt added only architecture documentation and empty package marker
 - [ ] Add a concrete adapter module only after M0 verifies Foundation, persistence, migration, transaction/outbox and consumer contracts.
 
 **Decision:** Follow the actual Numou module convention demonstrated by `numou-bos` and `numou-syirkah`, and the explicit application port layout demonstrated by `numou-deal`. No empty adapter/bootstrap module is added. Domain and application are real Maven artifacts; adapter modules will represent real implementations when justified.
+
+
+### Source-based formation handoff (2026-12-29)
+
+- [x] Add a capability-neutral source identity containing source capability, resource type, resource ID, and accepted source revision.
+- [x] Persist immutable formation provenance on Venture: accepted source revision, accepting actor, reason, and acceptance time.
+- [x] Add an application command with a separate authorization action.
+- [x] Define tenant-scoped source lookup and an atomic insert-if-absent repository contract so retries with different command keys cannot create duplicate Ventures.
+- [x] Emit a formation event carrying the pinned source provenance.
+- [x] Add domain and application tests for source revision validation, provenance preservation, duplicate delivery, and changed-source-revision rejection.
+
+**Boundary:** This is a generic handoff contract, not a Deal adapter. It does not fetch or trust a source record itself. A caller must first authorize and validate the source decision, then pass its immutable identity and revision. The production repository must implement the uniqueness guarantee atomically; the in-memory test fixture is behavioral evidence only. Deal integration remains gated on a reviewed Deal public contract and consumer contract.
+
+
+### Fresh Core source audit (2026-12-29)
+
+- [x] Inspect the actual Identity `CanonicalSubjectReference` type and distinguish it from Ecosystem `IdentitySubjectRef`.
+- [x] Confirm Foundation `ActorId` is string-valued and that Venture's UUID actor mapping is not lossless for system/service actors.
+- [x] Inspect Ecosystem Party, Organization, Participant and Party↔Participant association source/migration.
+- [x] Inspect the Reliability EventEnvelope/OutboxEntry and caller-owned JDBC append-port contract.
+- [ ] Verify concrete Reliability producer adapter wiring and clean external dependency consumption.
+- [ ] Resolve Party/Participant migration/crosswalk and the missing Participant foreign-key question with Core/Ecosystem owners.
+- [ ] Complete the full monorepo, migration, consumer and deployment inventory.
+

@@ -79,7 +79,7 @@ A complete source/consumer audit still requires a fresh recursive Git tree and s
 6. Project and Investment portfolio ownership, including their current implementation and consumer contracts.
 7. CI, publication and clean consumer builds for every dependency Venture proposes to consume.
 
-The GitHub code-search index returned no results in this session. The available GitHub file-fetch integration can retrieve known paths but did not expose a recursive tree operation. Therefore the fresh tree and package-level inventory cannot be truthfully marked complete from this session. A local clean checkout or a working recursive-tree/code-search interface is required to close that gap.
+A recursive Git tree was subsequently retrieved for the current `andalus-ai/numu/core` subtree and selected Ecosystem, Foundation, Identity and Reliability sources were inspected. This supersedes the earlier limitation for that subtree only. The complete monorepo tree, `common/`, developer-platform, all migrations, downstream consumers, deployment references and publication evidence remain open; do not mark the full inventory complete.
 
 ## 7. Decision
 
@@ -108,3 +108,10 @@ The Ecosystem and Foundation source directories were recursively listed through 
 The live Partnership source tree confirms a tenant-scoped Partnership aggregate composed of canonical PartyRef participants and contextual PartnershipRole values, with distinct collaboration lifecycle and participant withdrawal. CollaborationArrangement is a Partnership-owned versioned terms aggregate, explicitly not a legal contract, workflow or ledger. Its application layer defines tenant-scoped idempotency, outbox, authorization, unit-of-work and trusted actor ports. These contracts support referencing Partnership from Venture rather than duplicating its participants, roles, arrangements or approvals.
 
 Selected Ecosystem JDBC adapters confirm that canonical Party identity is global/non-tenant-owned and protected by optimistic lifecycle version checks, while PartyParticipantAssociation is tenant-scoped for reads and writes. This demonstrates the intended distinction between global identity and tenant-specific business participation. The full schema/migration, Participant persistence, cross-aggregate validation, and concrete outbox transaction behavior remain unverified.
+
+
+## 4.5 Current Identity contract and Reliability source verification
+
+The 2026-12-29 follow-up located `numou-identity-contract` and its actual `CanonicalSubjectReference(UUID subjectId, String subjectType)` source. Supported subject types are `person` and `organization`. This is an identity reference only, not an authentication or authorization grant. The same follow-up inspected Foundation's string-valued ActorId and the Reliability EventEnvelope/OutboxEntry/JDBC append port. See Venture's M0 source audit section 9 for the exact source paths and integration implications.
+
+This evidence narrows the remaining work but does not prove artifact publication, clean downstream consumption, full outbox adapter wiring, or complete migration/consumer coverage.

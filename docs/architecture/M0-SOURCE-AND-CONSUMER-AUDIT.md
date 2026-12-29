@@ -255,3 +255,57 @@ A repository search for `numou-contract` and `numou-workflow` did not return ded
 3. Inspect History PostgreSQL adapter/migrations and the concrete transaction/outbox path relevant to producer integrations.
 4. Locate the authoritative Contract and Workflow owners and inspect their public contracts.
 5. Complete the original Core monorepo and downstream consumer/deployment inventory, including current tree, migration ownership and package publication evidence.
+
+
+## 9. Fresh Core, Identity and Ecosystem source verification (2026-12-29)
+
+A recursive Git tree was successfully retrieved for the current `andalus-ai/numu/core` subtree. This supersedes the earlier note that a recursive tree could not be obtained, but it does not close the complete monorepo inventory: `common/`, developer-platform, scripts, all migrations, consumers, deployments and publication evidence still require review.
+
+### 9.1 Canonical subject contract is now located
+
+The Identity contract module contains:
+
+- Artifact: `tech.kayys.numou:numou-identity-contract:0.1.0-SNAPSHOT`.
+- Source: `tech.kayys.numou.identity.contract.subject.CanonicalSubjectReference`.
+- Shape: `UUID subjectId` plus stable lower-case `subjectType`, restricted to `person` or `organization`.
+- Semantics: identifies a canonical Person or Organization only. It does not establish authentication, principal ownership, tenant membership, representation authority, roles or permissions.
+
+This is not named `SubjectReference`; the exact public type is `CanonicalSubjectReference`. Its POM inherits from the Identity reactor, but clean external publication/resolution was not tested. Do not copy it into Venture or add a dependency until the contract artifact is consumable from a clean downstream build.
+
+Ecosystem also has an internal `IdentitySubjectRef(issuer, subject)` used for identity-provider subject linkage. It is a different concept and must not be confused with `CanonicalSubjectReference`. Party identity, external authentication subject linkage and authorization remain separate.
+
+### 9.2 Party, Organization and Participant source findings
+
+The live source confirms:
+
+- `Party` is the canonical cross-domain identity for a Person or Organization and owns identity kind/lifecycle only.
+- `Organization` is a separate profile aggregate keyed by the same Party identity; it is not a second canonical identity.
+- `PartyRef` is a small Ecosystem reference containing typed PartyId and PartyKind.
+- `Participant` is a separate ecosystem participation aggregate with its own ParticipantId, code, name, type and lifecycle. It has optional raw organization UUID and optional tenant UUID; the source explicitly allows external providers without an owning tenant.
+- `PartyParticipantAssociation` is the explicit tenant-scoped business association between Party and Participant. Its role is classification, not authorization or tenant membership.
+- `ParticipantRelationship` is between Participant IDs and is not Partnership collaboration.
+
+The V3 Party↔Participant migration uses a tenant-scoped unique active key and tenant-scoped lookup indexes. The inspected schema has a foreign key to Party but no declared foreign key from participant_id to an Ecosystem Participant table. This is an integrity question for the Core/Ecosystem owner; Venture must not attempt to repair it by embedding Participant state.
+
+The unresolved Party/Organization versus Participant overlap remains real. No verified migration/crosswalk or deprecation contract was found. Venture should reference canonical Party/Organization subjects through the Identity contract when available, and use Participant only for explicitly ecosystem-facing participation. It must not assume a Participant is a Party alias.
+
+### 9.3 Foundation context and event/outbox source findings
+
+The current Foundation source defines:
+
+- `TenantId(UUID)` in the Foundation domain artifact.
+- `ExecutionContext` in Foundation application, carrying tenant, correlation/causation, actor, trace/span, time, locale and timezone.
+- `ActorId(String)`, with system and anonymous values; actor identifiers are not restricted to UUIDs.
+- `requireTenant()` for tenant-scoped operations.
+
+This exposes an integration mismatch in Venture's current application boundary: `VentureCommandContext` and domain provenance use UUID actor IDs, while Foundation ActorId is a string and supports non-human/service actors. A production Foundation adapter must define a lossless actor mapping; blindly parsing ActorId as UUID is invalid. The current Venture domain remains framework-free, but actor representation must be resolved before production context integration.
+
+The Core reliability source defines `OutboxEntry` around the canonical `EventEnvelope<BusinessEvent>`. Its JDBC append port accepts a caller-owned, auto-commit-disabled connection and explicitly does not commit, roll back or close it, allowing producer state and event append to share a transaction. This is stronger source-level evidence than the generic Foundation EventPublisher port. However, this pass did not yet verify the complete producer-side adapter wiring, all migrations, or a clean consumer dependency path. Do not claim Venture has transactional outbox support or introduce a reliability dependency yet.
+
+### 9.4 Revised integration decisions
+
+- Keep the new generic source-formation command independent of Deal and Identity. Its source identity is opaque and its caller must validate/authorize the source decision.
+- Do not add Party/Participant aggregates or local copies to Venture. Resolve the canonical Identity contract and Party/Participant crosswalk with Core owners.
+- Do not map Foundation ActorId to UUID by parsing. Resolve the platform-wide actor identifier contract before replacing Venture's current UUID actor boundary.
+- Do not add Foundation, Identity or Reliability Maven dependencies until their clean downstream artifact resolution and required transitive dependency graph are proven.
+- M0 remains open for full Core tree reconciliation, migration/consumer inventory, concrete outbox transaction path, Contract/Workflow ownership, and clean artifact publication.

@@ -1,6 +1,7 @@
 package tech.kayys.numou.venture.application;
 
 import tech.kayys.numou.venture.domain.VentureId;
+import tech.kayys.numou.venture.domain.VentureFormationOrigin;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -14,8 +15,14 @@ public record VentureEvent(
         long aggregateRevision,
         UUID actorId,
         String correlationId,
-        Instant occurredAt
+        Instant occurredAt,
+        VentureFormationOrigin formationOrigin
 ) {
+    public VentureEvent(String eventType, UUID tenantId, VentureId ventureId, long aggregateRevision,
+                        UUID actorId, String correlationId, Instant occurredAt) {
+        this(eventType, tenantId, ventureId, aggregateRevision, actorId, correlationId, occurredAt, null);
+    }
+
     public VentureEvent {
         Objects.requireNonNull(eventType, "eventType cannot be null");
         Objects.requireNonNull(tenantId, "tenantId cannot be null");

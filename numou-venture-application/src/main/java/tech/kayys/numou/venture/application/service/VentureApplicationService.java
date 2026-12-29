@@ -45,6 +45,51 @@ public final class VentureApplicationService implements VentureCommands, Venture
         });
     }
 
+    /**
+     * Accepts a source-owned formation decision without importing the source capability.
+     * The source resource identity is unique per tenant; the accepted source revision is pinned.
+     */
+    public Venture formFromSource(VentureCommandContext context, String idempotencyKey,
+                                  String fingerprint, VentureProfile profile,
+                                  VentureFormationSource source, String reason) {
+        Objects.requireNonNull(context);
+        Objects.requireNonNull(source);
+        return unitOfWork.execute(tx -> {
+            accessPolicy.authorize(context, VentureAction.FORM_FROM_SOURCE, null);
+            return tx.idempotency().execute(context.tenantId(), idempotencyKey, fingerprint, () -> {
+                Venture existing = tx.ventures().findByFormationSource(context, source).orElse(null);
+                if (existing != null) {
+                    requireSameSourceRevision(existing, source);
+                    return existing;
+                }
+
+                Instant now = clock.instant();
+                Venture venture = Venture.registerFromSource(context.tenantId(), VentureId.generate(),
+                        profile, context.actorId(), reason, source, now);
+                if (!tx.ventures().insertIfFormationSourceAbsent(venture)) {
+                    Venture concurrent = tx.ventures().findByFormationSource(context, source)
+                            .orElseThrow(() -> new IllegalStateException(
+                                    "formation source conflict occurred but the existing Venture is not visible"));
+                    requireSameSourceRevision(concurrent, source);
+                    return concurrent;
+                }
+                tx.outbox().append(event("VentureFormedFromSource", context, venture, now,
+                        venture.formationOrigin()));
+                return venture;
+            });
+        });
+    }
+
+    private void requireSameSourceRevision(Venture existing, VentureFormationSource source) {
+        VentureFormationOrigin origin = existing.formationOrigin();
+        if (origin == null || !origin.source().sameResource(source)) {
+            throw new IllegalStateException("formation source identity is inconsistent");
+        }
+        if (origin.source().sourceRevision() != source.sourceRevision()) {
+            throw new IllegalStateException("formation source revision differs from the accepted revision");
+        }
+    }
+
     public Venture reviseProfile(VentureCommandContext context, VentureId id, long expectedRevision,
                                  String idempotencyKey, String fingerprint,
                                  VentureProfile profile, String reason) {
@@ -124,7 +169,12 @@ public final class VentureApplicationService implements VentureCommands, Venture
     }
 
     private VentureEvent event(String type, VentureCommandContext context, Venture venture, Instant at) {
+        return event(type, context, venture, at, null);
+    }
+
+    private VentureEvent event(String type, VentureCommandContext context, Venture venture, Instant at,
+                               VentureFormationOrigin formationOrigin) {
         return new VentureEvent(type, context.tenantId(), venture.id(), venture.revision(),
-                context.actorId(), context.correlationId(), at);
+                context.actorId(), context.correlationId(), at, formationOrigin);
     }
 }
