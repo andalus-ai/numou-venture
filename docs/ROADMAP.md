@@ -10,7 +10,7 @@
 - [x] Review the recorded Core M0 live-tree/POM inventory and current capability ownership matrix.
 - [ ] Reconcile the inventory against a fresh recursive Core tree and inspect candidate source packages, APIs, events, migrations, tests and consumers (code-search/tree access was unavailable in this pass).
 - [x] Inspect Development and BOSS ownership boundaries; confirm Deal repository is currently empty.
-- [ ] Inspect Identity/Ecosystem and Foundation public contracts, then Contract, Asset, History and Workflow contracts in greater depth.
+- [x] Inspect Identity, Asset, History and Document ownership/build contracts at repository overview/POM/architecture level; exact Identity reference source and concrete adapter behavior remain open.\n- [ ] Locate and inspect authoritative Contract and Workflow public contracts.
 - [ ] Inspect the general Opportunity/Social discovery contract separately from DevelopmentOpportunity; verify Core social-graph ownership and avoid treating adapters as domain owners.
 - [ ] Complete consumer/deployment inventory and verify published parent/BOM/dependency contracts.
 - Acceptance: complete ownership and migration inventory reviewed before cross-capability, persistence, or transport implementation. Evidence: [M0 Source and Consumer Audit](architecture/M0-SOURCE-AND-CONSUMER-AUDIT.md) and [M0 Legacy Source Inventory](architecture/M0-LEGACY-SOURCE-INVENTORY.md). M0 remains open. The user-authorized M1 implementation is limited to the isolated, framework-neutral Venture domain; integrations and infrastructure remain gated on M0 contract verification.
@@ -72,7 +72,7 @@ No ERP/workspace provisioning engine, deal room, opportunity marketplace, legal 
 - [ ] Resolve the parallel Party/Organization versus legacy Participant model surface with Core/Ecosystem owners; verify identity/participant reference semantics and any migration/crosswalk.
 - [ ] Verify concrete Ecosystem transaction/outbox implementation, persistence mappings/migrations and event consumers.
 - [ ] Inspect Partnership source contracts for relationship mapping; inspect Identity, Contract, Asset, History and Workflow public contracts.
-- [ ] Verify idempotency/inbox/outbox conventions and clean external consumption of Foundation artifacts.
+- [ ] Verify idempotency/inbox/outbox conventions and clean external consumption of Foundation artifacts.\n- [ ] Verify Identity SubjectReference and Asset reference public artifacts; inspect concrete History/Asset transaction and migration implementations.
 
 **Decision:** Keep Venture documentation-only. Use Foundation TenantId/ExecutionContext as application-boundary candidates, but do not add dependencies or implement event delivery until publication and concrete transaction/outbox contracts are verified. Party/Organization identity and Ecosystem Participant are distinct references; Venture owns neither. Ecosystem ParticipantRelationship is not a substitute for Partnership.
 
@@ -96,8 +96,20 @@ No ERP/workspace provisioning engine, deal room, opportunity marketplace, legal 
 - [x] Define transaction-scoped unit-of-work, idempotency and outbox ports.
 - [x] Add command service for register, profile revision, lifecycle transition, reference link/unlink and read.
 - [x] Emit capability-owned event payloads for successful state changes; transport envelope/schema policy remains adapter-owned and unverified.
-- [x] Add application contract tests for registration/outbox, idempotent replay, fingerprint conflict and authorization denial.
+- [x] Add application contract tests for registration/outbox, idempotent replay, fingerprint conflict and authorization denial.\n- [x] Extend tests for tenant-scoped idempotency, rollback in the transactional test fixture, optimistic mutation, lifecycle/reference events, and read authorization (PR #2; Java CI passed).
 - [ ] Verify production adapter transaction rollback, durable outbox and idempotency receipts.
 - [ ] Verify canonical Foundation TenantId/ExecutionContext and actor authorization integration.
 - [ ] Split domain/application into separate published artifacts after M0 verifies repository build/publication conventions.
 - Acceptance: application use cases depend only on Venture domain and declared ports; production durability and integration are not claimed by these in-memory contract tests.
+
+
+### M0 cross-capability contract follow-up (2026-12-29)
+
+- [x] Review Identity ownership/build contract and declared subject-reference module; exact reference source and publication remain unverified.
+- [x] Review Asset reactor/module boundaries and declared domain/SPI layering; public reference and persistence contracts remain unverified.
+- [x] Review History historical-knowledge versus operational-event boundary and declared PostgreSQL/outbox architecture.
+- [x] Review Document ownership contract for immutable document versions, storage separation, tenant authorization and outbox delivery.
+- [ ] Locate authoritative Contract and Workflow repositories/modules; no dedicated `numou-contract` or `numou-workflow` repository was found in this organization search.
+- [ ] Inspect concrete Asset/History migrations and transaction/outbox implementations, then verify Identity/Asset/Foundation artifacts with clean external consumer builds.
+
+**Decision:** No new Venture integration dependency or adapter is introduced. Identity, Asset, Document, History, Contract and Workflow remain externally owned. M0 stays open until source-level public contracts, persistence/transaction behavior, consumers and artifact publication are verified.
