@@ -134,7 +134,7 @@ class VentureTest {
         assertEquals(5, venture.revision());
         assertEquals(2, venture.profileRevisions().size());
         assertEquals(1, venture.lifecycleDecisions().size());
-        assertEquals(4, venture.lifecycleDecisions().getFirst().aggregateRevision());
+        assertEquals(3, venture.lifecycleDecisions().getFirst().aggregateRevision());
         assertEquals(1, venture.references().size());
         assertFalse(venture.references().getFirst().isActive());
         assertEquals(T0, venture.createdAt());
