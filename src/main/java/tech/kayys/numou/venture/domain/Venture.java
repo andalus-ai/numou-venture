@@ -34,12 +34,47 @@ public final class Venture {
         this.references = List.copyOf(references);
         this.lifecycleDecisions = List.copyOf(lifecycleDecisions);
         if (this.profileRevisions.isEmpty()) throw new IllegalArgumentException("profile history cannot be empty");
-        if (this.profileRevisions.get(this.profileRevisions.size() - 1).version() != this.profileRevisions.size()) {
-            throw new IllegalArgumentException("profile revisions must be contiguous and ordered");
+        for (int i = 0; i < this.profileRevisions.size(); i++) {
+            if (this.profileRevisions.get(i).version() != i + 1) {
+                throw new IllegalArgumentException("profile revisions must be contiguous and ordered");
+            }
         }
         Objects.requireNonNull(createdAt, "createdAt cannot be null");
         Objects.requireNonNull(updatedAt, "updatedAt cannot be null");
         if (updatedAt.isBefore(createdAt)) throw new IllegalArgumentException("updatedAt cannot precede createdAt");
+
+        long expectedRevision = 1L + this.profileRevisions.size() - 1L
+                + this.lifecycleDecisions.size() + this.references.size()
+                + this.references.stream().filter(reference -> !reference.isActive()).count();
+        if (revision != expectedRevision) {
+            throw new IllegalArgumentException("aggregate revision does not match its recorded changes");
+        }
+
+        long previousDecisionRevision = 0;
+        for (LifecycleDecision decision : this.lifecycleDecisions) {
+            if (decision.aggregateRevision() <= previousDecisionRevision
+                    || decision.aggregateRevision() > revision) {
+                throw new IllegalArgumentException("lifecycle decision revisions must be strictly increasing and within aggregate revision");
+            }
+            previousDecisionRevision = decision.aggregateRevision();
+            requireWithinAggregateLifetime(decision.decidedAt(), createdAt, updatedAt, "lifecycle decision");
+        }
+        VentureStatus historyStatus = this.lifecycleDecisions.isEmpty()
+                ? VentureStatus.PROPOSED
+                : this.lifecycleDecisions.get(this.lifecycleDecisions.size() - 1).to();
+        if (status != historyStatus) {
+            throw new IllegalArgumentException("current status must match the latest lifecycle decision");
+        }
+
+        for (VentureProfileRevision profileRevision : this.profileRevisions) {
+            requireWithinAggregateLifetime(profileRevision.recordedAt(), createdAt, updatedAt, "profile revision");
+        }
+        for (VentureReference reference : this.references) {
+            requireWithinAggregateLifetime(reference.linkedAt(), createdAt, updatedAt, "reference link");
+            if (!reference.isActive()) {
+                requireWithinAggregateLifetime(reference.unlinkedAt(), createdAt, updatedAt, "reference unlink");
+            }
+        }
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -109,6 +144,13 @@ public final class Venture {
         if (index < 0) throw new IllegalStateException("active venture reference was not found");
         nextReferences.set(index, nextReferences.get(index).unlink(actorId, reason, at));
         return copy(status, profileRevisions, nextReferences, lifecycleDecisions, at);
+    }
+
+    private static void requireWithinAggregateLifetime(Instant value, Instant createdAt,
+                                                        Instant updatedAt, String field) {
+        if (value.isBefore(createdAt) || value.isAfter(updatedAt)) {
+            throw new IllegalArgumentException(field + " timestamp must be within aggregate lifetime");
+        }
     }
 
     private Venture copy(VentureStatus nextStatus, List<VentureProfileRevision> nextProfiles,

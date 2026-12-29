@@ -60,6 +60,8 @@ class VentureTest {
         assertEquals(VentureStatus.ACTIVE, venture.status());
         assertEquals(4, venture.revision());
         assertEquals(3, venture.lifecycleDecisions().size());
+        assertEquals(2, venture.lifecycleDecisions().get(1).aggregateRevision());
+        assertEquals(4, venture.lifecycleDecisions().get(2).aggregateRevision());
         assertEquals("venture-lifecycle/1", venture.lifecycleDecisions().get(2).policyVersion());
         Venture activeVenture = venture;
         assertThrows(IllegalStateException.class,
@@ -76,7 +78,7 @@ class VentureTest {
                 "Relationship ended", T0.plusSeconds(2));
 
         assertEquals(1, unlinked.references().size());
-        assertTrue(unlinked.references().get(0).isActive() == false);
+        assertFalse(unlinked.references().get(0).isActive());
         assertEquals("partnership-123", unlinked.references().get(0).resourceId());
         assertEquals(T0.plusSeconds(2), unlinked.references().get(0).unlinkedAt());
     }
@@ -117,6 +119,29 @@ class VentureTest {
     }
 
     @Test
+    void mixedChangesKeepAggregateRevisionAlignedWithRecordedHistory() {
+        Venture venture = registered()
+                .reviseProfile(1, profile("Revised"), ACTOR, "Profile correction", T0.plusSeconds(1))
+                .transition(2, VentureStatus.FORMING, ACTOR, "Formation", 
+                        StandardVentureLifecyclePolicy.INSTANCE, T0.plusSeconds(2))
+                .linkReference(3, "partnership", "Partnership", "partnership-123",
+                        ACTOR, "Collaboration", T0.plusSeconds(3));
+
+        UUID referenceId = venture.references().getFirst().referenceId();
+        venture = venture.unlinkReference(4, referenceId, ACTOR,
+                "Collaboration ended", T0.plusSeconds(4));
+
+        assertEquals(5, venture.revision());
+        assertEquals(2, venture.profileRevisions().size());
+        assertEquals(1, venture.lifecycleDecisions().size());
+        assertEquals(3, venture.lifecycleDecisions().getFirst().aggregateRevision());
+        assertEquals(1, venture.references().size());
+        assertFalse(venture.references().getFirst().isActive());
+        assertEquals(T0, venture.createdAt());
+        assertEquals(T0.plusSeconds(4), venture.updatedAt());
+    }
+
+    @Test
     void completedVentureCanBeDissolvedButCannotHaveItsProfileChanged() {
         Venture venture = registered()
                 .transition(1, VentureStatus.FORMING, ACTOR, "Formation started",
@@ -135,5 +160,4 @@ class VentureTest {
                 "Formal dissolution", StandardVentureLifecyclePolicy.INSTANCE, T0.plusSeconds(5));
         assertEquals(VentureStatus.DISSOLVED, dissolved.status());
     }
-
 }
