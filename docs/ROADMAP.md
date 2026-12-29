@@ -113,3 +113,16 @@ No ERP/workspace provisioning engine, deal room, opportunity marketplace, legal 
 - [ ] Inspect concrete Asset/History migrations and transaction/outbox implementations, then verify Identity/Asset/Foundation artifacts with clean external consumer builds.
 
 **Decision:** No new Venture integration dependency or adapter is introduced. Identity, Asset, Document, History, Contract and Workflow remain externally owned. M0 stays open until source-level public contracts, persistence/transaction behavior, consumers and artifact publication are verified.
+
+
+### Hexagonal architecture baseline (2026-12-29)
+
+- [x] Record ports-and-adapters decision and inward-only dependency rules.
+- [x] Document the current partial state accurately: framework-neutral domain; application use cases and outbound ports in one package; no concrete inbound/outbound adapters or composition root.
+- [x] Add package-level boundary markers for domain, application, inbound/outbound adapter targets, and bootstrap composition.
+- [ ] Refactor application contracts into `application.port.in` and `application.port.out`, with use-case implementations in `application.service`; preserve behavior and verify imports/tests.
+- [ ] Add architecture dependency tests using an established Numou convention or a verified lightweight mechanism.
+- [ ] Implement concrete persistence/outbox/security adapters only after M0 verifies Foundation, transaction, migration, and publication contracts.
+- [ ] Add an inbound adapter only when an actual consumer and versioned API contract are confirmed.
+
+**Decision:** This increment establishes the architecture contract and package boundaries; it does not claim that Venture now has a complete hexagonal runtime. Keep the current single lightweight Maven artifact until repository-wide build conventions and artifact publication are verified.

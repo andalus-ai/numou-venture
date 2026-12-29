@@ -26,7 +26,7 @@ Do not introduce a Venture-owned portfolio aggregate until Project and Investmen
 
 ## Architecture
 
-Read [AGENTS.md](AGENTS.md), the [M0 source and consumer audit](docs/architecture/M0-SOURCE-AND-CONSUMER-AUDIT.md), and the ownership, domain model, lifecycle, and roadmap documents before implementation.
+Venture follows ports-and-adapters (hexagonal) architecture. See [Hexagonal Architecture](docs/architecture/HEXAGONAL-ARCHITECTURE.md) for dependency rules and current implementation gaps. The existing domain is framework-independent; application use cases and outbound ports currently share one package. Concrete inbound/outbound adapters and composition wiring are not yet implemented. Read [AGENTS.md](AGENTS.md), the [M0 source and consumer audit](docs/architecture/M0-SOURCE-AND-CONSUMER-AUDIT.md), and the ownership, domain model, lifecycle, and roadmap documents before implementation.
 
 ## Status
 
