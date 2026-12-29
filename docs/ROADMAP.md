@@ -13,7 +13,7 @@
 - [ ] Inspect Identity/Ecosystem and Foundation public contracts, then Contract, Asset, History and Workflow contracts in greater depth.
 - [ ] Inspect the general Opportunity/Social discovery contract separately from DevelopmentOpportunity; verify Core social-graph ownership and avoid treating adapters as domain owners.
 - [ ] Complete consumer/deployment inventory and verify published parent/BOM/dependency contracts.
-- Acceptance: complete ownership and migration inventory reviewed before implementation. Evidence: [M0 Source and Consumer Audit](architecture/M0-SOURCE-AND-CONSUMER-AUDIT.md) and [M0 Legacy Source Inventory](architecture/M0-LEGACY-SOURCE-INVENTORY.md). M0 remains open; no speculative implementation is authorized.
+- Acceptance: complete ownership and migration inventory reviewed before cross-capability, persistence, or transport implementation. Evidence: [M0 Source and Consumer Audit](architecture/M0-SOURCE-AND-CONSUMER-AUDIT.md) and [M0 Legacy Source Inventory](architecture/M0-LEGACY-SOURCE-INVENTORY.md). M0 remains open. The user-authorized M1 implementation is limited to the isolated, framework-neutral Venture domain; integrations and infrastructure remain gated on M0 contract verification.
 
 ## M1 — Domain foundation
 
