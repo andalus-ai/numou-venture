@@ -125,6 +125,15 @@ Before M1 implementation is treated as ready, complete the following:
 
 The follow-up [M0 Legacy Numou Source Inventory](M0-LEGACY-SOURCE-INVENTORY.md) records the Core repository's available tree/POM evidence and the limits of this session's direct source and consumer search. No legacy Venture class, table, event or API has been identified. The code-search index returned no results and a fresh recursive tree/package inventory could not be performed through the available file-fetch interface. This is explicitly incomplete evidence, not proof that no legacy implementation exists.
 
+
+## 7.1 Additional Core overlap found in direct POM inspection
+
+The follow-up Core inventory found that the aggregated core/ecosystem domain POM explicitly describes Participant, Capability, ProviderCapability, ParticipantRelationship and EcosystemContract. Its application POM describes participant registration and relationship/contract use cases. This requires a source-level ownership reconciliation with Identity and Partnership before Venture creates any participant registry or relationship model.
+
+The Core BOM also declares Social Graph domain/SPI/application/JDBC artifact coordinates and labels Social Graph Core-owned, but the inspected Core reactor does not aggregate a Social Graph module and plausible source POM paths were not found. Treat this as unresolved ownership/build metadata, not a verified dependency. Similarly, Foundation POMs declare internal 0.1.0-SNAPSHOT coordinates; publication and clean external consumer resolution remain unverified.
+
+See [M0 Legacy Numou Source Inventory](M0-LEGACY-SOURCE-INVENTORY.md) for exact POM evidence and limitations.
+
 ## 8. Audit conclusion
 
 The neutral Venture boundary remains justified and is sufficiently distinct from Project, Partnership and Finance Syirkah to proceed with contract design. The next safe increment is not a broad domain implementation: it is completing the Deal/Development/BOS/Core contract audit, then defining the minimal Venture aggregate and formation handoff against verified Foundation conventions.
