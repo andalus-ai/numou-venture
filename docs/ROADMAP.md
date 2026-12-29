@@ -126,3 +126,17 @@ No ERP/workspace provisioning engine, deal room, opportunity marketplace, legal 
 - [ ] Add an inbound adapter only when an actual consumer and versioned API contract are confirmed.
 
 **Decision:** This increment establishes the architecture contract and package boundaries; it does not claim that Venture now has a complete hexagonal runtime. Keep the current single lightweight Maven artifact until repository-wide build conventions and artifact publication are verified.
+
+
+### Maven reactor and hexagonal implementation (2026-12-29)
+
+- [x] Align root build with the shared Numou `numou-parent` and reactor packaging.
+- [x] Split `numou-venture-domain` and `numou-venture-application` into separate Maven modules, following the BOSS/Syirkah module convention.
+- [x] Move aggregates and domain tests into the domain module.
+- [x] Split application driving ports (`VentureCommands`, `VentureQueries`), driven ports (`application.port.out`), and service implementation (`application.service`).
+- [x] Add ArchUnit tests for domain/application dependency direction and inbound-port isolation.
+- [x] Add CI that checks out Numou Core, installs the shared parent, and verifies the full Venture Maven reactor.
+- [ ] Confirm CI passes and correct any reactor/import/test failures.
+- [ ] Add a concrete adapter module only after M0 verifies Foundation, persistence, migration, transaction/outbox and consumer contracts.
+
+**Decision:** Follow the actual Numou module convention demonstrated by `numou-bos` and `numou-syirkah`, and the explicit application port layout demonstrated by `numou-deal`. No empty adapter/bootstrap module is added. Domain and application are real Maven artifacts; adapter modules will represent real implementations when justified.
