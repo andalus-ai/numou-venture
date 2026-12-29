@@ -121,6 +121,10 @@ Before M1 implementation is treated as ready, complete the following:
 - Keep Deal/Development/BOS integrations optional and behind versioned public contracts.
 - Do not claim source migration, API compatibility, database readiness, Maven publication or production readiness until the corresponding evidence exists.
 
-## 7. Audit conclusion
+## 7. Legacy Core source inventory status
+
+The follow-up [M0 Legacy Numou Source Inventory](M0-LEGACY-SOURCE-INVENTORY.md) records the Core repository's available tree/POM evidence and the limits of this session's direct source and consumer search. No legacy Venture class, table, event or API has been identified. The code-search index returned no results and a fresh recursive tree/package inventory could not be performed through the available file-fetch interface. This is explicitly incomplete evidence, not proof that no legacy implementation exists.
+
+## 8. Audit conclusion
 
 The neutral Venture boundary remains justified and is sufficiently distinct from Project, Partnership and Finance Syirkah to proceed with contract design. The next safe increment is not a broad domain implementation: it is completing the Deal/Development/BOS/Core contract audit, then defining the minimal Venture aggregate and formation handoff against verified Foundation conventions.
