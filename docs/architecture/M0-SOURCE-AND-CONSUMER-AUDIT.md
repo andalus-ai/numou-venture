@@ -184,3 +184,26 @@ No dedicated Foundation DomainId policy for Venture, idempotency key/command rec
 ## 7.4 Current audit disposition
 
 The Ecosystem and Foundation source-level inspection is now partially complete, but M0 remains open. The remaining gaps include full persistence/migration and event-consumer inspection, Identity ownership reconciliation, Partnership source-level adapter review, Contract/Asset/History/Workflow contracts, original monorepo and all-consumer inventory, and published dependency/clean-consumer verification. No Venture implementation was added.
+
+
+## 7.5 Partnership source-level confirmation and Ecosystem persistence boundary
+
+The Partnership Domain and Application source trees were recursively inspected. The actual `Partnership` aggregate is tenant-scoped and contains a purpose, scope, lifecycle/revision and a list of `PartnershipParticipant` records. Each participant is a canonical Ecosystem `PartyRef` plus a contextual `PartnershipRole`, joined time and active/withdrawn status. Active Partnership requires at least two distinct active Parties. Withdrawal of a participant is distinct from withdrawing or terminating the collaboration. This confirms that Partnership participation is Party-based and is not an Ecosystem Participant-to-Participant relationship.
+
+`CollaborationArrangement` is explicitly Partnership-owned, versioned collaboration terms. Its source states that it is not a legal contract, document repository, workflow engine or financial ledger. It requires an active Partnership, validates tenant and partnership identity, records append-only terms revisions, and activates terms after the configured approvals. This supports the existing boundary: Venture references Partnership and possibly its arrangement, but does not own participants, contextual roles, terms or approvals. General legal contract lifecycle remains a separate capability.
+
+The Partnership Application source also exposes explicit ports for `IdempotencyExecutor`, `PartnershipOutbox`, `PartnershipAuthorization`, `PartnershipUnitOfWork`, and `TrustedActorContext`. The idempotency contract is tenant/key scoped and requires same-key/different-fingerprint failure; its adapter contract requires atomic persistence with operation repository and outbox writes. The outbox port explicitly requires appending in the same transaction as aggregate and idempotency writes. TrustedActorContext carries TenantId, PartyRef actor and authenticated subject. These are stronger domain-specific application contracts than the generic Foundation EventPublisher alone, but they are Partnership-owned interfaces and must not be imported into Venture as a dependency. They provide a pattern to reconcile with Core/Foundation owners when defining neutral platform-wide idempotency/outbox contracts.
+
+### Ecosystem persistence evidence
+
+The Ecosystem JDBC source tree currently exposes concrete adapters for Party, PartyIdentityAssociation and PartyParticipantAssociation. The inspected `JdbcPartyRepository` documents Party identity as global and deliberately not tenant-owned; lifecycle writes use optimistic version checks. The inspected `JdbcPartyParticipantAssociationRepository` scopes reads and lifecycle writes by TenantId and persists the Party↔Participant business-role association. This distinction is important: a globally canonical Party identity can participate in tenant-scoped business contexts without making the Party itself tenant-owned.
+
+Only selected Java persistence adapters were inspected in this increment. Their schema/migration ownership, complete transaction composition, Participant persistence, Party/Organization cross-validation, and event/outbox consumers remain unverified. Do not infer the full persistence model or database constraints from these two adapter classes.
+
+### Updated Venture integration rule
+
+- Venture's subject/owner/beneficiary references should resolve to canonical Party identity (and Organization profile where appropriate), subject to an approved typed public reference contract and tenant authorization rules.
+- A Venture may reference Partnership as a collaboration context; Partnership itself owns its Party participants and roles.
+- Ecosystem Participant is a distinct ecosystem participation/provider identity. Only use it when the Venture itself needs an ecosystem-facing participation identity; do not substitute it for Party or Partnership.
+- Ecosystem ParticipantRelationship and Partnership must remain distinct. No mapping is assumed until a public adapter contract defines directionality, tenant scope, role semantics and lifecycle synchronization.
+- Venture must not embed Party, Organization, Participant, PartyParticipantAssociation, PartnershipParticipant or CollaborationArrangement records.
