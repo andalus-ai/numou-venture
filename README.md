@@ -32,4 +32,15 @@ Read [AGENTS.md](AGENTS.md), the [M0 source and consumer audit](docs/architectur
 
 This repository has an architecture baseline and an initial, partial M0 source/consumer audit. The audit confirms the key Project, Partnership, Development, Finance Syirkah, Construction, BOSS and Core ownership boundaries. It also records that the Deal repository is currently empty, so no Deal integration contract may be assumed. The original monorepo source inventory, full sibling consumer search and several platform contracts remain outstanding.
 
-No executable modules, persistence adapters, transport APIs, or production integrations are claimed.
+## Initial implementation
+
+The repository now contains a dependency-light Java 21 Maven domain artifact (`numou-venture-domain`). It implements:
+- typed Venture identity and descriptive profile;
+- append-only profile revisions;
+- versioned, policy-driven lifecycle transitions with actor/reason provenance;
+- optimistic aggregate revision checks;
+- append-only links to externally owned capability records, including explicit unlink history.
+
+The first increment intentionally has no Quarkus, persistence, HTTP, broker, or sibling artifact dependency. Tenant and actor identifiers are represented as UUIDs at this isolated domain boundary until canonical Foundation and trusted-actor contracts can be consumed through verified published artifacts. Application adapters must bind authenticated tenant/actor context before invoking this domain.
+
+Persistence, transactional outbox, idempotent command handling, authorization, API/event transport and production integrations are not implemented or claimed. The full M0 source/consumer audit remains open.
