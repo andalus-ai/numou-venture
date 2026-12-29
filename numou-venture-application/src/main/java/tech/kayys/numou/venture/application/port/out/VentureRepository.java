@@ -3,6 +3,7 @@ import tech.kayys.numou.venture.application.VentureCommandContext;
 
 import tech.kayys.numou.venture.domain.Venture;
 import tech.kayys.numou.venture.domain.VentureId;
+import tech.kayys.numou.venture.domain.VentureFormationSource;
 
 import java.util.Optional;
 
@@ -10,6 +11,14 @@ import java.util.Optional;
 public interface VentureRepository {
     Optional<Venture> findById(VentureCommandContext context, VentureId ventureId);
 
+    /** Find an existing formation by source resource identity, independent of source revision. */
+    Optional<Venture> findByFormationSource(VentureCommandContext context, VentureFormationSource source);
+
+    /**
+     * Insert a new aggregate. Implementations must enforce a unique tenant + source-resource
+     * constraint for aggregates with a formation origin so concurrent duplicate handoffs cannot
+     * create multiple Ventures from the same accepted source resource.
+     */
     void insert(Venture venture);
 
     /** Persist only if the stored aggregate revision equals expectedRevision. */
