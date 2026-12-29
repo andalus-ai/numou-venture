@@ -60,3 +60,15 @@
 ## Non-goals for initial release
 
 No ERP/workspace provisioning engine, deal room, opportunity marketplace, legal contract engine, partnership role/qualification engine, accounting/Money/capital ledger, profit/loss calculation, settlement, project scheduling, or Sharia rules embedded in neutral Venture domain.
+
+
+### M0 source-level findings added (2026-12-29)
+
+- [x] Inspect live Ecosystem Party, Organization, Participant and relationship source models and selected registration/lookup ports.
+- [x] Inspect Foundation TenantId, ExecutionContext, DomainEvent, AggregateRoot, UnitOfWork, EventPublisher and TenantContext source contracts.
+- [ ] Resolve the parallel Party/Organization versus legacy Participant model surface with Core/Ecosystem owners; verify identity/participant reference semantics and any migration/crosswalk.
+- [ ] Verify concrete Ecosystem transaction/outbox implementation, persistence mappings/migrations and event consumers.
+- [ ] Inspect Partnership source contracts for relationship mapping; inspect Identity, Contract, Asset, History and Workflow public contracts.
+- [ ] Verify idempotency/inbox/outbox conventions and clean external consumption of Foundation artifacts.
+
+**Decision:** Keep Venture documentation-only. Use Foundation TenantId/ExecutionContext as application-boundary candidates, but do not add dependencies or implement event delivery until publication and concrete transaction/outbox contracts are verified. Party/Organization identity and Ecosystem Participant are distinct references; Venture owns neither. Ecosystem ParticipantRelationship is not a substitute for Partnership.
