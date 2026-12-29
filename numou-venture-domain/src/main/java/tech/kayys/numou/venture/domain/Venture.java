@@ -19,12 +19,14 @@ public final class Venture {
     private final List<VentureProfileRevision> profileRevisions;
     private final List<VentureReference> references;
     private final List<LifecycleDecision> lifecycleDecisions;
+    private final VentureFormationOrigin formationOrigin;
     private final Instant createdAt;
     private final Instant updatedAt;
 
     private Venture(UUID tenantId, VentureId id, VentureStatus status, long revision,
                     List<VentureProfileRevision> profileRevisions, List<VentureReference> references,
-                    List<LifecycleDecision> lifecycleDecisions, Instant createdAt, Instant updatedAt) {
+                    List<LifecycleDecision> lifecycleDecisions, VentureFormationOrigin formationOrigin,
+                    Instant createdAt, Instant updatedAt) {
         this.tenantId = Objects.requireNonNull(tenantId, "tenantId cannot be null");
         this.id = Objects.requireNonNull(id, "id cannot be null");
         this.status = Objects.requireNonNull(status, "status cannot be null");
@@ -33,6 +35,7 @@ public final class Venture {
         this.profileRevisions = List.copyOf(profileRevisions);
         this.references = List.copyOf(references);
         this.lifecycleDecisions = List.copyOf(lifecycleDecisions);
+        this.formationOrigin = formationOrigin;
         if (this.profileRevisions.isEmpty()) throw new IllegalArgumentException("profile history cannot be empty");
         for (int i = 0; i < this.profileRevisions.size(); i++) {
             if (this.profileRevisions.get(i).version() != i + 1) {
@@ -75,6 +78,9 @@ public final class Venture {
                 requireWithinAggregateLifetime(reference.unlinkedAt(), createdAt, updatedAt, "reference unlink");
             }
         }
+        if (formationOrigin != null) {
+            requireWithinAggregateLifetime(formationOrigin.acceptedAt(), createdAt, updatedAt, "formation origin");
+        }
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -84,7 +90,21 @@ public final class Venture {
         Objects.requireNonNull(at, "at cannot be null");
         var initialProfile = new VentureProfileRevision(1, profile, actorId, reason, at);
         return new Venture(tenantId, id, VentureStatus.PROPOSED, 1,
-                List.of(initialProfile), List.of(), List.of(), at, at);
+                List.of(initialProfile), List.of(), List.of(), null, at, at);
+    }
+
+    /**
+     * Registers a Venture from an already accepted decision in another capability.
+     * The source remains authoritative; this aggregate records only immutable provenance.
+     */
+    public static Venture registerFromSource(UUID tenantId, VentureId id, VentureProfile profile,
+                                             UUID actorId, String reason, VentureFormationSource source,
+                                             Instant at) {
+        Objects.requireNonNull(at, "at cannot be null");
+        var initialProfile = new VentureProfileRevision(1, profile, actorId, reason, at);
+        var origin = new VentureFormationOrigin(source, actorId, reason, at);
+        return new Venture(tenantId, id, VentureStatus.PROPOSED, 1,
+                List.of(initialProfile), List.of(), List.of(), origin, at, at);
     }
 
     public Venture reviseProfile(long expectedRevision, VentureProfile profile,
@@ -157,7 +177,7 @@ public final class Venture {
                          List<VentureReference> nextReferences, List<LifecycleDecision> nextDecisions,
                          Instant at) {
         return new Venture(tenantId, id, nextStatus, Math.addExact(revision, 1),
-                nextProfiles, nextReferences, nextDecisions, createdAt, at);
+                nextProfiles, nextReferences, nextDecisions, formationOrigin, createdAt, at);
     }
 
     private void checkRevision(long expectedRevision) {
@@ -188,6 +208,7 @@ public final class Venture {
     public List<VentureProfileRevision> profileRevisions() { return profileRevisions; }
     public List<VentureReference> references() { return references; }
     public List<LifecycleDecision> lifecycleDecisions() { return lifecycleDecisions; }
+    public VentureFormationOrigin formationOrigin() { return formationOrigin; }
     public Instant createdAt() { return createdAt; }
     public Instant updatedAt() { return updatedAt; }
 }
