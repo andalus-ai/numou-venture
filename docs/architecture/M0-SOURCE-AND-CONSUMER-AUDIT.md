@@ -207,3 +207,51 @@ Only selected Java persistence adapters were inspected in this increment. Their 
 - Ecosystem Participant is a distinct ecosystem participation/provider identity. Only use it when the Venture itself needs an ecosystem-facing participation identity; do not substitute it for Party or Partnership.
 - Ecosystem ParticipantRelationship and Partnership must remain distinct. No mapping is assumed until a public adapter contract defines directionality, tenant scope, role semantics and lifecycle synchronization.
 - Venture must not embed Party, Organization, Participant, PartyParticipantAssociation, PartnershipParticipant or CollaborationArrangement records.
+
+
+## 8. Identity, Asset, History and Document contract follow-up
+
+This increment inspected the current public repository overviews, root Maven descriptors, and selected architecture/agent contracts for Identity, Asset, History and Document. Findings below distinguish declared ownership from source-level implementation proof.
+
+### Identity
+
+The Identity README and contributor contract define canonical Person/Organization subjects, identity-owned profile/contact/address data and external identity links. Identity explicitly excludes credentials/authentication, MFA, sessions, authorization, tenant lifecycle and membership. Its intended cross-capability surface includes a small framework-free `numou-identity-contract` artifact and a typed `SubjectReference`; the README/AGENTS describe this as the stable reference consumers should use.
+
+The root reactor declares separate contract, domain, application and adapter modules and consumes the shared Numou parent/BOM from GitHub Packages. The contract module POM is present, but the expected `SubjectReference.java` path was not found at the guessed source location in this inspection. Therefore the exact package, serialization shape, stability guarantees, and clean external artifact resolution remain unverified. Venture must not invent a local SubjectReference clone or infer authentication/tenant membership from a subject reference. Before integration, inspect the actual contract source and verify its published artifact.
+
+### Asset
+
+The Asset root POM declares a four-part reactor: domain, SPI, application and adapter. Its root description assigns fixed-asset, lease-accounting and construction-in-progress capabilities to Asset. The domain POM depends on shared `numou-foundation`; the SPI depends on the Asset domain artifact. This confirms the intended module layering and that Asset is a distinct owner, but does not establish the exact public asset-reference type, lifecycle, tenant rules, persistence schema, or publication state.
+
+Venture may keep opaque, typed references to Asset-owned records; it must not embed asset aggregates, fixed-asset accounting, depreciation, lease accounting or construction-in-progress state. Verify the Asset SPI/domain reference contract and migration/adapter behavior before introducing a compile-time integration.
+
+### History
+
+The History architecture contract distinguishes historical knowledge from operational audit records, producing-domain integration events and workflow execution records. Producing domains remain authoritative for their business state and event semantics; producers own versioned integration contracts and must capture publication intent atomically with the state change, normally through an outbox. History is a consumer, not an event broker, generic audit store or workflow journal.
+
+The History repository overview describes a PostgreSQL-authoritative graph relationship store, forced row-level tenant isolation, transactional projection-event capture, fenced outbox delivery, and disposable Neo4j projections. Its contributor policy further states that producers own domain state and event semantics while shared event/outbox infrastructure owns transport. These are explicit architecture contracts; this pass did not independently execute History migrations/tests or inspect every adapter implementation. Venture therefore continues to emit its own capability events through an outbox port and must not depend on History or use it as its operational event store.
+
+### Document
+
+The Document README and ownership contract assign document identity, metadata, classification, lifecycle, immutable versions, upload sessions, scan decisions and evidence links to Document; binary persistence belongs to the separate storage SPI/providers. Consumer capabilities retain stable Document references rather than document aggregates or bytes. The contract requires tenant-scoped access, immutable version semantics, fail-closed scan decisions, atomic outbox capture and at-least-once delivery with event-ID deduplication.
+
+The repository overview describes separate document, storage-provider and optional Identity bridge areas, with the Identity integration isolated so the core Document adapter does not require the Identity adapter. These are documented contracts, not independent proof that every adapter and migration satisfies them. Venture should reference Document IDs/version IDs only where the use case requires evidence or supporting material; it must not own document metadata, bytes, scan state or download authorization.
+
+### Repository discovery and unresolved owners
+
+A repository search for `numou-contract` and `numou-workflow` did not return dedicated repositories in the current organization search. This is not proof that the capabilities do not exist: Contract may be represented under another repository/module name, and the workflow capability may remain inside Numou Core or another platform repository. No Contract or Workflow integration contract is approved by this increment.
+
+### Integration decisions
+
+- Identity subject references, Asset references and Document references remain externally owned identifiers. Venture stores only typed references after their public contracts and tenant authorization semantics are verified.
+- History is not a dependency for Venture writes or event delivery. Venture's event/outbox port remains an application boundary; a concrete shared transport contract must be verified independently.
+- Workflow execution and contract lifecycle remain outside Venture. Do not add substitute aggregates while repository ownership is unresolved.
+- No new Maven dependency, persistence adapter, API endpoint, or cross-capability event schema is introduced by this audit increment.
+
+### Remaining M0 gates
+
+1. Inspect exact Identity contract source, package and published artifact; verify clean external consumption.
+2. Inspect Asset public domain/SPI references, persistence mappings, migrations, transaction/outbox behavior and consumers.
+3. Inspect History PostgreSQL adapter/migrations and the concrete transaction/outbox path relevant to producer integrations.
+4. Locate the authoritative Contract and Workflow owners and inspect their public contracts.
+5. Complete the original Core monorepo and downstream consumer/deployment inventory, including current tree, migration ownership and package publication evidence.
