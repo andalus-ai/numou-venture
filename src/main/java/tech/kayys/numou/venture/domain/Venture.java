@@ -81,13 +81,15 @@ public final class Venture {
                                  String resourceId, UUID actorId, String reason, Instant at) {
         checkRevision(expectedRevision);
         requireMutable(at);
+        VentureReference candidate = VentureReference.link(
+                capability, resourceType, resourceId, actorId, reason, at);
         boolean duplicate = references.stream().anyMatch(reference -> reference.isActive()
-                && reference.capability().equals(capability)
-                && reference.resourceType().equals(resourceType)
-                && reference.resourceId().equals(resourceId));
+                && reference.capability().equals(candidate.capability())
+                && reference.resourceType().equals(candidate.resourceType())
+                && reference.resourceId().equals(candidate.resourceId()));
         if (duplicate) throw new IllegalStateException("an active reference to this resource already exists");
         var nextReferences = new ArrayList<>(references);
-        nextReferences.add(VentureReference.link(capability, resourceType, resourceId, actorId, reason, at));
+        nextReferences.add(candidate);
         return copy(status, profileRevisions, nextReferences, lifecycleDecisions, at);
     }
 
