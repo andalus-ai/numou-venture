@@ -52,3 +52,10 @@ Archive/hide from active views is distinct from deletion/anonymization. Retentio
 VentureRegistered, VentureProfileRevised, VentureFormationStarted, VentureReadinessConfirmed, VentureActivated, VentureSuspended, VentureReactivated, VentureCompletionStarted, VentureCompleted, VentureDissolved, VentureCancelled, VentureReferenceLinked, VentureReferenceUnlinked.
 
 Align event envelope and schema versioning with Numou Foundation before implementation. Events should include event ID, tenant, aggregate ID/revision, occurred-at, actor, correlation/causation, and source metadata.
+
+
+## Implemented transition behavior
+
+The initial `StandardVentureLifecyclePolicy` implements the candidate transition graph in this document and is versioned as `venture-lifecycle/1`. Every accepted transition records the aggregate revision, source/target states, actor UUID, reason, policy version and decision time. Commands must provide the expected aggregate revision; stale writes fail explicitly.
+
+The implementation records descriptive profile revisions and capability-reference link/unlink history. It does not yet implement readiness evidence, sibling-process reconciliation, workflow orchestration, authorization, or distributed event delivery. Those remain application/integration concerns for later milestones.
