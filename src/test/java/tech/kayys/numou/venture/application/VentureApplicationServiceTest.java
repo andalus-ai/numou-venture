@@ -93,6 +93,32 @@ class VentureApplicationServiceTest {
     }
 
     @Test
+    void outboxFailureRollsBackAnExistingAggregateMutationAndReceipt() {
+        Fixture fixture = new Fixture();
+        Venture created = fixture.service.register(fixture.context, "register-1", "profile:v1",
+                profile("Example"), "Initial registration");
+        fixture.failOutbox = true;
+
+        assertThrows(IllegalStateException.class, () -> fixture.service.transition(
+                fixture.context, created.id(), 1, "transition-1", "status:forming",
+                VentureStatus.FORMING, "Formation started"));
+
+        Venture unchanged = fixture.repository.findById(fixture.context, created.id()).orElseThrow();
+        assertEquals(1, unchanged.revision());
+        assertEquals(VentureStatus.PROPOSED, unchanged.status());
+        assertEquals(1, fixture.outbox.size());
+        assertEquals(1, fixture.receipts.size());
+
+        fixture.failOutbox = false;
+        Venture retry = fixture.service.transition(fixture.context, created.id(), 1,
+                "transition-1", "status:forming", VentureStatus.FORMING, "Formation started");
+        assertEquals(2, retry.revision());
+        assertEquals(VentureStatus.FORMING, retry.status());
+        assertEquals(2, fixture.outbox.size());
+        assertEquals(2, fixture.receipts.size());
+    }
+
+    @Test
     void profileMutationUsesExpectedRevisionAndEmitsRevisionedEvent() {
         Fixture fixture = new Fixture();
         Venture created = fixture.service.register(fixture.context, "register-1", "profile:v1",
@@ -127,6 +153,42 @@ class VentureApplicationServiceTest {
         assertEquals("VentureLifecycleTransitioned", fixture.outbox.get(1).eventType());
         assertEquals("VentureReferenceLinked", fixture.outbox.get(2).eventType());
         assertEquals(1, linked.references().size());
+    }
+
+    @Test
+    void unlinkCommandPreservesReferenceHistoryAndEmitsUnlinkEvent() {
+        Fixture fixture = new Fixture();
+        Venture created = fixture.service.register(fixture.context, "register-1", "profile:v1",
+                profile("Example"), "Initial registration");
+        Venture linked = fixture.service.linkReference(fixture.context, created.id(), 1,
+                "link-1", "reference:partnership:123", "partnership", "Partnership", "123",
+                "Collaboration established");
+        UUID referenceId = linked.references().getFirst().referenceId();
+
+        Venture unlinked = fixture.service.unlinkReference(fixture.context, linked.id(), 2,
+                "unlink-1", "unlink:partnership:123", referenceId, "Collaboration ended");
+
+        assertEquals(3, unlinked.revision());
+        assertEquals(1, unlinked.references().size());
+        VentureReference history = unlinked.references().getFirst();
+        assertEquals(referenceId, history.referenceId());
+        assertFalse(history.isActive());
+        assertEquals(ACTOR, history.unlinkedBy());
+        assertEquals("Collaboration ended", history.unlinkReason());
+        assertEquals("VentureReferenceUnlinked", fixture.outbox.getLast().eventType());
+        assertEquals(3, fixture.outbox.getLast().aggregateRevision());
+    }
+
+    @Test
+    void readsAreTenantScopedAndDoNotExposeAnotherTenantsVenture() {
+        Fixture fixture = new Fixture();
+        Venture created = fixture.service.register(fixture.context, "register-1", "profile:v1",
+                profile("Example"), "Initial registration");
+        VentureCommandContext otherContext = new VentureCommandContext(OTHER_TENANT, ACTOR, "corr-2");
+
+        assertEquals(created, fixture.service.get(fixture.context, created.id()));
+        assertThrows(IllegalArgumentException.class,
+                () -> fixture.service.get(otherContext, created.id()));
     }
 
     @Test
