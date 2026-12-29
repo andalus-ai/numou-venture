@@ -39,7 +39,7 @@ class VentureApplicationServiceTest {
                 profile(), "Initial registration");
 
         assertEquals(first.id(), replay.id());
-        assertEquals(1, fixture.repository.rows.size());
+        assertEquals(1, fixture.rows.size());
         assertEquals(1, fixture.outbox.size());
     }
 
@@ -60,7 +60,7 @@ class VentureApplicationServiceTest {
 
         assertThrows(SecurityException.class, () -> fixture.service.register(
                 fixture.context, "register-1", "profile:v1", profile(), "Initial registration"));
-        assertTrue(fixture.repository.rows.isEmpty());
+        assertTrue(fixture.rows.isEmpty());
         assertTrue(fixture.outbox.isEmpty());
     }
 
