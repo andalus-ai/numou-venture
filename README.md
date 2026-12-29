@@ -30,7 +30,7 @@ Venture uses the established Numou Maven reactor convention with separate `numou
 
 ## Status
 
-This repository has an architecture baseline and an initial, partial M0 source/consumer audit. The audit confirms the key Project, Partnership, Development, Finance Syirkah, Construction, BOSS and Core ownership boundaries. It also records that the Deal repository is currently empty, so no Deal integration contract may be assumed. The original monorepo source inventory, full sibling consumer search and several platform contracts remain outstanding.
+This repository has an architecture baseline and an initial, partial M0 source/consumer audit. The audit confirms the key Project, Partnership, Development, Finance Syirkah, Construction, BOSS and Core ownership boundaries. The initial audit recorded an empty Deal repository; a later follow-up found a new domain/application skeleton, but no accepted Deal-to-Venture formation contract has been verified. The original monorepo source inventory, full sibling consumer search and several platform contracts remain outstanding.
 
 ## Initial implementation
 
