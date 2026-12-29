@@ -9,7 +9,7 @@
 - [x] Record initial source-to-owner dispositions and explicit no-move/no-delete safeguards.
 - [x] Review the recorded Core M0 live-tree/POM inventory and current capability ownership matrix.
 - [ ] Reconcile the inventory against a fresh recursive Core tree and inspect candidate source packages, APIs, events, migrations, tests and consumers (code-search/tree access was unavailable in this pass).
-- [x] Inspect Development and BOSS ownership boundaries; confirm Deal repository is currently empty.
+- [x] Inspect Development and BOSS ownership boundaries. The initial Deal repository was empty; a later follow-up found a domain/application skeleton, but no Venture handoff contract is verified.
 - [x] Inspect Identity, Asset, History and Document ownership/build contracts at repository overview/POM/architecture level; exact Identity reference source and concrete adapter behavior remain open.\n- [ ] Locate and inspect authoritative Contract and Workflow public contracts.
 - [ ] Inspect the general Opportunity/Social discovery contract separately from DevelopmentOpportunity; verify Core social-graph ownership and avoid treating adapters as domain owners.
 - [ ] Complete consumer/deployment inventory and verify published parent/BOM/dependency contracts.
